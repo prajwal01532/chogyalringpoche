@@ -1,0 +1,48 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # # --------------------------------------------
+    # # 1. Redirect HTTP → HTTPS and www → non-www (only HTTP)
+    # # --------------------------------------------
+    # RewriteCond %{HTTPS} off [OR]
+    # RewriteCond %{HTTP_HOST} ^www\.chogyalrinpoche.org$ [NC]
+    # RewriteRule ^ https://chogyalrinpoche.org%{REQUEST_URI} [L,R=301]
+
+    # --------------------------------------------
+    # 2. Handle Authorization Header
+    # --------------------------------------------
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # --------------------------------------------
+    # 3. Handle X-XSRF-Token Header
+    # --------------------------------------------
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # --------------------------------------------
+    # 4. Redirect Trailing Slashes If Not A Folder
+    # --------------------------------------------
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # --------------------------------------------
+    # 5. Laravel Front Controller (index.php)
+    # --------------------------------------------
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+
+</IfModule>
+
+# --------------------------------------------
+# 6. Security: Block access to sensitive files
+# --------------------------------------------
+<FilesMatch "\.(env|log|sql|yml|yaml|json|lock|md|zip)$">
+    Require all denied
+</FilesMatch>

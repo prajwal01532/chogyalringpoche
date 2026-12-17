@@ -1,0 +1,130 @@
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+@import "tailwindcss";
+
+/* ── Source paths for class scanning ── */
+@source "../../resources/views/**/*.blade.php";
+@source "../../app/Livewire/**/*.php";
+@source "../../app/Filament/**/*.php";
+@source "../../vendor/filament/**/*.blade.php";
+
+/* ── Design Tokens (Tailwind v4 @theme) ── */
+@theme {
+  /* Font Families */
+  --font-sans: "Inter", sans-serif;
+  --font-inter: "Inter", sans-serif;
+  --font-serif: "Cormorant Garamond", serif;
+  --font-cormorant: "Cormorant Garamond", serif;
+  --font-script: "Great Vibes", cursive;
+
+  /* Primary Color Palette */
+  --color-primary-50: #FDFBF7;   /* main background */
+  --color-primary-100: #F5F1EA;
+  --color-primary-200: #E8DFD1;
+  --color-primary-300: #DCCDA8;
+  --color-primary-400: #D87C2E;  /* main accent orange */
+  --color-primary-500: #B8621D;
+  --color-primary-600: #8C4712;
+  --color-primary-700: #54473D;
+  --color-primary-800: #423933;  /* badge dark brown */
+  --color-primary-900: #2C2520;  /* text dark charcoal */
+
+  /* Aliases */
+  --color-gold: #D87C2E;
+  --color-cream: #FDFBF7;
+}
+
+/* ── Typography System & Global Colors ── */
+@layer base {
+  html, body, button, input, select, textarea {
+    font-family: 'Inter', sans-serif;
+  }
+
+  html {
+    @apply text-base bg-primary-50;
+    font-size: 16px;
+    color: rgb(47, 42, 38);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply antialiased;
+    font-size: 16px;
+    line-height: 1.6;
+    color: rgb(47, 42, 38);
+  }
+
+  h1, h2, h3, h4, h5, h6, .section-heading, .font-serif, .font-cormorant {
+    font-family: 'Cormorant Garamond', serif;
+    color: rgb(44, 37, 32);
+  }
+
+  h1 {
+    @apply text-5xl md:text-6xl leading-tight;
+  }
+
+  h2 {
+    @apply text-4xl leading-tight;
+  }
+
+  h3 {
+    @apply text-2xl leading-snug;
+  }
+
+  p {
+    font-family: 'Inter', sans-serif;
+    color: rgb(47, 42, 38);
+  }
+
+  .body-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    color: rgb(47, 42, 38);
+  }
+
+  a {
+    @apply text-primary-400 hover:text-primary-500 transition-colors duration-300;
+  }
+}
+
+/* ── Component Classes ── */
+@layer components {
+  .btn-primary {
+    @apply px-8 py-3 bg-primary-400 hover:bg-primary-500 text-white rounded-full transition-all duration-300 font-medium tracking-wide uppercase text-sm shadow-md hover:shadow-lg;
+  }
+
+  .btn-outline {
+    @apply px-8 py-3 bg-transparent border border-primary-900 text-primary-900 hover:bg-primary-900 hover:text-white rounded-full transition-all duration-300 font-medium tracking-wide uppercase text-sm;
+  }
+
+  .card {
+    @apply bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300 border border-primary-100;
+  }
+
+  .section-header {
+    @apply text-4xl font-serif font-semibold mb-6 text-center text-primary-900;
+  }
+
+  .section-subtitle {
+    @apply text-lg text-primary-700 text-center mb-12 max-w-2xl mx-auto;
+  }
+
+  .badge {
+    @apply px-3 py-1 bg-primary-800 text-white text-xs uppercase tracking-wider font-medium rounded;
+  }
+}
+
+/* ── Custom Utilities ── */
+@layer utilities {
+  .text-highlight {
+    @apply font-script text-primary-400 text-5xl -ml-2 inline-block;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+}
