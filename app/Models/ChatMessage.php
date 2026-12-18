@@ -53,6 +53,12 @@ class ChatMessage extends Model
         'unsent_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        // Wake the other side's phone/computer with a notification (Web Push), even if the site is closed
+        static::created(fn (self $message) => \App\Support\WebPush::chatMessage($message));
+    }
+
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);

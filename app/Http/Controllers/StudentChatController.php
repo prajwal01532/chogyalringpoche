@@ -56,6 +56,8 @@ class StudentChatController extends Controller
             'cursor' => $cursor,
             'unread' => $student->chatMessages()->unreadByStudent()->count(),
             'typing' => ChatTyping::adminTypingTo($student->id),
+            // Changes when an admin clears the chat: the chat box then starts fresh
+            'cleared' => $student->chat_cleared_at?->toIso8601String(),
         ]);
     }
 

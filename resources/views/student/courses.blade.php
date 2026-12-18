@@ -105,7 +105,7 @@
                     <section class="db-strip"
                              x-data="{
                                  atStart: true, atEnd: true,
-                                 upd() { const e = this.$refs.track; this.atStart = e.scrollLeft <= 2; this.atEnd = e.scrollLeft + e.clientWidth >= e.scrollWidth - 2; },
+                                 upd() { const e = this.$refs.track; if (!e) return; this.atStart = e.scrollLeft <= 2; this.atEnd = e.scrollLeft + e.clientWidth >= e.scrollWidth - 2; },
                                  by(dir) { const e = this.$refs.track; e.scrollBy({ left: dir * e.clientWidth * 0.85, behavior: 'smooth' }); },
                                  wheel(ev) {
                                      const e = this.$refs.track, max = e.scrollWidth - e.clientWidth;
@@ -115,7 +115,7 @@
                                      e.scrollLeft += ev.deltaY;
                                  }
                              }"
-                             x-init="$nextTick(() => upd()); new ResizeObserver(() => upd()).observe($refs.track)">
+                             x-init="$nextTick(() => upd()); if ($refs.track) new ResizeObserver(() => upd()).observe($refs.track)">
                         <div class="db-head">
                             <h2><button type="button" class="db-head-link" @click="go('courses')">{{ __('site.dashboard.nav_courses') }} {!! $svg('arrow', 15) !!}</button></h2>
                             <div class="db-strip-nav">
@@ -551,5 +551,4 @@
     }
 </style>
 
-@include('student.partials.chat')
 </x-layouts.app>

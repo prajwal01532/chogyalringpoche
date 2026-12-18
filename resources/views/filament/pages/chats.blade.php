@@ -13,7 +13,7 @@
                 try {
                     const r = await $wire.pulse();
                     this.typingIds = r.typing;
-                    if (r.sig !== this.sig) { this.sig = r.sig; await $wire.$refresh(); }
+                    if (r.sig !== this.sig) { this.sig = r.sig; window.dispatchEvent(new CustomEvent('chat-alerts-check')); await $wire.$refresh(); }
                 } catch (e) {} finally { this.busy = false; }
             },
             isTyping(id) { return this.typingIds.includes(id); },
@@ -30,6 +30,7 @@
             @forelse($conversations as $c)
                 @php $at = $this->localTime($c->last_at); @endphp
                 <button type="button" wire:click="select({{ $c->id }})" wire:key="c-{{ $c->id }}"
+                        x-on:contextmenu.prevent="$dispatch('rcx-ctx', { id: {{ $c->id }}, name: @js($c->display_name), x: $event.clientX, y: $event.clientY })"
                         class="rcx-conv {{ $selected === $c->id ? 'is-active' : '' }} {{ $c->unread_count ? 'is-unread' : '' }}">
                     @if($c->avatar_url)<img class="rcx-initial" src="{{ $c->avatar_url }}" alt="">@else<span class="rcx-initial">{{ $c->initial }}</span>@endif
                     <span class="rcx-conv-text">
@@ -52,7 +53,7 @@
         <!-- Thread -->
         <section class="rcx-thread" x-ref="thread">
             @if($current)
-                <header class="rcx-head">
+                <header class="rcx-head" x-on:contextmenu.prevent="$dispatch('rcx-ctx', { id: {{ $current->id }}, name: @js($current->display_name), x: $event.clientX, y: $event.clientY })">
                     @if($current->avatar_url)<img class="rcx-initial" src="{{ $current->avatar_url }}" alt="">@else<span class="rcx-initial">{{ $current->initial }}</span>@endif
                     <div>
                         <strong>{{ $current->display_name }}</strong>
@@ -62,6 +63,10 @@
                     <span class="rcx-as">
                         Replying as <img src="{{ $avatar }}" alt=""> {{ \App\Models\ChatMessage::RINPOCHE_NAME }}
                     </span>
+                    <button type="button" class="rcx-head-more" title="Chat options"
+                            x-on:click.stop="const r = $event.currentTarget.getBoundingClientRect(); $dispatch('rcx-ctx', { id: {{ $current->id }}, name: @js($current->display_name), x: r.right, y: r.bottom + 4, alignRight: true })">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                    </button>
                 </header>
 
                 <div class="rcx-body" wire:key="body-{{ $current->id }}"
@@ -292,7 +297,7 @@
 
         <!-- Messenger-style emoji bar, More menu and "Remove" box. wire:ignore keeps them out of Livewire's
              page refreshes; each message's buttons just send an "rcx-pop" event with that message's details. -->
-        <div wire:ignore
+        <div wire:ignore class="rcx-layer"
              x-data="{
                 pop: null,
                 dialog: null,
@@ -334,11 +339,52 @@
                     const d = this.dialog; this.dialog = null;
                     if (d) d.choice === 'unsend' ? $wire.unsend(d.id) : $wire.removeForMe(d.id);
                 },
+                // Right-click on a conversation (or the ⋯ in the chat header): Clear chat
+                ctx: null,
+                clearing: null,
+                openCtx(d) {
+                    this.close();
+                    this.ctx = { ...d, left: -9999, top: -9999, ready: false };
+                    this.$nextTick(() => {
+                        const el = this.$refs.ctx; if (!el || !this.ctx) return;
+                        const w = el.offsetWidth, h = el.offsetHeight;
+                        let left = d.alignRight ? d.x - w : d.x, top = d.y;
+                        left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+                        if (top + h > window.innerHeight - 8) top = Math.max(8, top - h);
+                        this.ctx = { ...this.ctx, left: Math.round(left), top: Math.round(top), ready: true };
+                    });
+                },
+                askClear() { const c = this.ctx; this.ctx = null; if (c) this.clearing = { id: c.id, name: c.name }; },
+                confirmClear() { const c = this.clearing; this.clearing = null; if (c) $wire.clearChat(c.id); },
              }"
+             x-on:rcx-ctx.window="openCtx($event.detail)"
              x-on:rcx-pop.window="open($event.detail)"
              x-on:rcx-close.window="close()"
-             x-on:resize.window="close()"
-             x-on:keydown.escape.window="if (dialog) dialog = null; else close()">
+             x-on:resize.window="close(); ctx = null"
+             x-on:scroll.window.capture="ctx = null"
+             x-on:keydown.escape.window="if (clearing) clearing = null; else if (dialog) dialog = null; else if (ctx) ctx = null; else close()">
+
+            <div class="rcx-pop rcx-ctx" x-ref="ctx" x-show="ctx" x-cloak
+                 :style="ctx ? 'left:' + ctx.left + 'px;top:' + ctx.top + 'px;opacity:' + (ctx.ready ? 1 : 0) : ''"
+                 x-on:click.outside="ctx = null" x-on:contextmenu.outside="if (!$event.target.closest('.rcx-conv, .rcx-head')) ctx = null">
+                <div class="rcx-pop-menu" role="menu">
+                    <button type="button" role="menuitem" class="is-danger" x-on:click="askClear()">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>Clear chat
+                    </button>
+                </div>
+            </div>
+
+            <!-- "Clear chat" asks first -->
+            <div class="rcx-dialog-backdrop" x-show="clearing" x-cloak x-transition.opacity.duration.120ms x-on:click.self="clearing = null">
+                <div class="rcx-dialog rcx-clear" role="alertdialog" aria-modal="true">
+                    <h3>Clear chat with <span x-text="clearing ? clearing.name : ''"></span>?</h3>
+                    <p>All messages, photos, voice messages and files in this chat will be deleted — for you <strong>and</strong> for <span x-text="clearing ? clearing.name : ''"></span>. The chat starts fresh on both sides. This can’t be undone.</p>
+                    <div class="rcx-dialog-actions">
+                        <button type="button" x-on:click="clearing = null">Cancel</button>
+                        <button type="button" class="is-primary is-danger" x-on:click="confirmClear()">Clear chat</button>
+                    </div>
+                </div>
+            </div>
 
             <div class="rcx-pop" x-ref="pop" x-show="pop" x-cloak
                  :style="pop ? 'left:' + pop.x + 'px;top:' + pop.y + 'px;opacity:' + (pop.ready ? 1 : 0) : ''"
@@ -383,8 +429,10 @@
     </div>
 
     <style>
-        .rcx { display: grid; grid-template-columns: 320px 1fr; height: calc(100vh - 220px); min-height: 480px; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.07); font-size: 14px; color: #2C2520; }
-        @media (max-width: 900px) { .rcx { grid-template-columns: 1fr; height: auto; } .rcx-list { max-height: 280px; } .rcx-thread { height: 70vh; } }
+        .rcx { position: relative; display: grid; grid-template-columns: 320px 1fr; grid-template-rows: minmax(0, 1fr); height: calc(100vh - 220px); min-height: 480px; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.07); font-size: 14px; color: #2C2520; }
+        /* The pop-ups layer must not take a grid cell, or the chat column only gets half the height */
+        .rcx-layer { position: absolute; top: 0; left: 0; width: 0; height: 0; }
+        @media (max-width: 900px) { .rcx { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; } .rcx-list { max-height: 280px; } .rcx-thread { height: 70vh; } }
         .rcx-muted { color: #8A7860; font-size: 13px; }
         .rcx-list { border-right: 1px solid rgba(0,0,0,0.07); overflow-y: auto; }
         .rcx-search { padding: 12px; position: sticky; top: 0; background: #fff; z-index: 1; }
@@ -472,6 +520,11 @@
         .rcx-dialog-backdrop { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(44,37,32,0.35); }
         .rcx-dialog { width: 100%; max-width: 380px; padding: 20px 18px 14px; border-radius: 14px; background: #fff; box-shadow: 0 16px 40px rgba(44,37,32,0.28); }
         .rcx-dialog h3 { margin: 0 0 12px; font-size: 15px; font-weight: 700; text-align: center; }
+        .rcx-clear p { margin: 0 4px 4px; font-size: 13.5px; line-height: 1.5; color: #6B5F56; text-align: center; }
+        .rcx-dialog-actions button.is-danger { background: #B42318; }
+        .rcx-dialog-actions button.is-danger:hover { background: #912018; }
+        .rcx-head-more { flex: none; display: grid; place-items: center; width: 34px; height: 34px; margin-left: 4px; border: 0; border-radius: 9999px; background: transparent; color: #8A7860; cursor: pointer; }
+        .rcx-head-more:hover { background: #F6F1EA; color: #2C2520; }
         .rcx-dialog-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 10px; cursor: pointer; }
         .rcx-dialog-opt:hover { background: #F8F4EE; }
         .rcx-dialog-opt input { margin-top: 3px; accent-color: #D87C2E; flex: none; }

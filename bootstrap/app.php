@@ -29,7 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            // The API, and the dashboard chat box (it talks JSON: errors must come back as JSON, not redirects)
-            fn (Request $request) => $request->is('api/*') || $request->is('my-courses/chat', 'my-courses/chat/*'),
+            // The API, the chat box and chat notifications (they talk JSON: errors must come back as JSON, not redirects)
+            fn (Request $request) => $request->is('api/*') || $request->is('my-courses/chat', 'my-courses/chat/*', 'push/*', 'admin/chat-alerts'),
         );
     })->create();

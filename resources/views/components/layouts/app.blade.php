@@ -155,6 +155,11 @@
 
         <livewire:components.footer />
 
+        {{-- Chat with Rinpoche: on every page for a signed-in user, so a new message is heard and seen anywhere --}}
+        @auth('student')
+            @include('student.partials.chat')
+        @endauth
+
         @livewireScripts
     </body>
 </html>

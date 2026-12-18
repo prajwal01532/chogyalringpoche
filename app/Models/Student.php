@@ -22,6 +22,7 @@ class Student extends Authenticatable
     protected $hidden = ['password', 'remember_token'];
 
     protected $casts = [
+        'chat_cleared_at' => 'datetime',
         'password' => 'hashed',
         'email_verified_at' => 'datetime',
         'last_login_at' => 'datetime',
@@ -50,6 +51,30 @@ class Student extends Authenticatable
     public function chatMessages(): HasMany
     {
         return $this->hasMany(ChatMessage::class)->orderBy('id');
+    }
+
+    /**
+     * Deletes the whole chat with this user — for the admin and for the user — with its photos, voice
+     * messages and files. The user's chat box notices chat_cleared_at changing and starts fresh.
+     */
+    public function clearChat(): int
+    {
+        $files = $this->chatMessages()->whereNotNull('attachment_path')->pluck('attachment_path')->all();
+
+        $deleted = \Illuminate\Support\Facades\DB::transaction(function () {
+            $count = $this->chatMessages()->delete();
+            $this->forceFill(['chat_cleared_at' => now()])->save();
+
+            return $count;
+        });
+
+        if ($files) {
+            Storage::disk('local')->delete($files);
+        }
+        \App\Support\ChatTyping::admin($this->id, false);
+        \App\Support\ChatTyping::student($this->id, false);
+
+        return $deleted;
     }
 
     /** The chat as the user sees it: without the messages they removed for themselves. */

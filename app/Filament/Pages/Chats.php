@@ -135,6 +135,25 @@ class Chats extends Page
         $this->dispatch('chat-sent');
     }
 
+    /** Right-click → "Clear chat": deletes the whole conversation for the admin and for the user. */
+    public function clearChat(int $studentId): void
+    {
+        $student = Student::findOrFail($studentId);
+        $student->clearChat();
+
+        if ($this->selected === $student->id) {
+            $this->replyToId = null;
+            $this->uploads = [];
+            $this->reply = '';
+        }
+
+        \Filament\Notifications\Notification::make()
+            ->title('Chat with ' . $student->display_name . ' cleared')
+            ->body('It is empty now for you and for ' . $student->display_name . '.')
+            ->success()
+            ->send();
+    }
+
     /** A message of the open conversation (never another user's). */
     private function threadMessage(int $id): ChatMessage
     {

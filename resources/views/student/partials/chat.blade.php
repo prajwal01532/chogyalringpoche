@@ -17,7 +17,9 @@
         'fileTypes' => \App\Models\ChatMessage::ATTACHMENT_TYPES,
         'voiceMax' => \App\Models\ChatMessage::VOICE_MAX_SECONDS,
         'csrf' => csrf_token(),
-        'unread' => $unreadCount ?? 0,
+        'unread' => $unreadCount ?? (auth('student')->user()?->chatMessages()->unreadByStudent()->count() ?? 0),
+        'notifyTitle' => __('site.chat.notify_title'),
+        'notifyUrl' => route('student.courses') . '#messages',
         'maxLength' => \App\Models\ChatMessage::MAX_LENGTH,
         'locale' => app()->getLocale() === 'zh' ? 'zh-CN' : 'en-US',
         't' => [
@@ -52,48 +54,8 @@
     ];
 @endphp
 @include('partials.chat-voice')
+@include('partials.site-push')
 <script>
-// New-message sound. Browsers keep page audio muted until the person has clicked, tapped or typed on the
-// page, so the sound player is created/unlocked on the first such gesture (kept outside Alpine on purpose:
-// a proxied AudioContext cannot play).
-window.chatSound = window.chatSound || (() => {
-    let ctx = null;
-    const C = window.AudioContext || window.webkitAudioContext;
-    const unlock = () => {
-        if (!C) return;
-        try {
-            if (!ctx) ctx = new C();
-            if (ctx.state === 'suspended') ctx.resume();
-            // a silent blip: iOS only unlocks after something has actually played
-            const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource();
-            s.buffer = b; s.connect(ctx.destination); s.start(0);
-        } catch (e) {}
-        if (ctx && ctx.state === 'running') ['pointerdown', 'keydown', 'touchend'].forEach(ev => window.removeEventListener(ev, unlock, true));
-    };
-    ['pointerdown', 'keydown', 'touchend'].forEach(ev => window.addEventListener(ev, unlock, true));
-    return {
-        // A soft two-note "pop", like Messenger (quieter while the chat is open and in view)
-        play(loud = true) {
-            if (!ctx) return;
-            const go = () => {
-                try {
-                    const peak = loud ? 0.3 : 0.16;
-                    [[660, 0], [990, 0.11]].forEach(([freq, at]) => {
-                        const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
-                        o.type = 'sine'; o.frequency.value = freq;
-                        g.gain.setValueAtTime(0.0001, t);
-                        g.gain.exponentialRampToValueAtTime(peak, t + 0.015);
-                        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
-                        o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.3);
-                    });
-                } catch (e) {}
-            };
-            ctx.state === 'suspended' ? ctx.resume().then(go).catch(() => {}) : go();
-        },
-        get ready() { return !!ctx && ctx.state === 'running'; },
-    };
-})();
-
 window.studentChat = function (cfg) {
     const DAY = 86400000, GROUP_GAP = 10 * 60 * 1000;
     const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -108,6 +70,10 @@ window.studentChat = function (cfg) {
         cursor: null, replyTo: null, active: null, pop: null, dialog: null, reactions: cfg.reactions,
         files: [], fileError: '', accept: cfg.fileTypes.map(e => '.' + e).join(','),
         recording: false, recSecs: 0, recorder: null,
+        pushState: window.sitePush ? window.sitePush.state() : 'unsupported',
+        pushLater: localStorage.getItem('chatNotifyLater') === '1',
+        soundOn: localStorage.getItem('chatSound') !== 'off',
+        cleared: null,
 
         init() {
             this.typeHello();
@@ -122,6 +88,17 @@ window.studentChat = function (cfg) {
             if (location.hash === '#messages') this.show();
             this.$watch('theyTyping', (v) => { if (v) this.scrollDown(); });
             window.addEventListener('pagehide', () => this.stopTyping(true));
+            window.addEventListener('site-push-changed', () => this.pushState = window.sitePush.state());
+        },
+
+        // ---- "turn on notifications" (phone/computer notifications, even when the site is closed) --------
+        get askPush() { return this.pushState === 'default' && !this.pushLater; },
+        async enablePush() { this.pushState = await window.sitePush.enable(); },
+        pushNotNow() { this.pushLater = true; localStorage.setItem('chatNotifyLater', '1'); },
+        toggleSound() {
+            this.soundOn = !this.soundOn;
+            localStorage.setItem('chatSound', this.soundOn ? 'on' : 'off');
+            if (this.soundOn) window.siteSound.play(false); // a sample, so they know what it sounds like
         },
 
         // ---- loading -------------------------------------------------------------
@@ -145,6 +122,7 @@ window.studentChat = function (cfg) {
                 const data = await this.request(cfg.urls.list);
                 this.messages = data.messages;
                 this.cursor = data.cursor;
+                this.cleared = data.cleared || null;
                 this.unread = data.unread;
                 this.lastId = this.messages.length ? this.messages[this.messages.length - 1].id : 0;
                 this.loaded = true;
@@ -155,6 +133,13 @@ window.studentChat = function (cfg) {
             if (!this.loaded) { await this.load(!this.open); return; }
             try {
                 const data = await this.request(cfg.urls.list + '?after=' + this.lastId + (this.cursor ? '&since=' + encodeURIComponent(this.cursor) : ''));
+                // Rinpoche's team cleared this chat: start fresh, like a new conversation
+                if ((data.cleared || null) !== this.cleared) {
+                    this.replyTo = null; this.pop = null; this.dialog = null; this.active = null;
+                    this.closePreview();
+                    await this.load(true);
+                    return;
+                }
                 this.cursor = data.cursor;
                 this.applyChanges(data.changed || []);
                 const known = new Set(this.messages.map(m => m.id));
@@ -203,7 +188,9 @@ window.studentChat = function (cfg) {
                 clearTimeout(this.previewTimer);
                 this.previewTimer = setTimeout(() => this.closePreview(), 9000);
             }
-            window.chatSound.play(!this.open || document.hidden);
+            if (this.soundOn) window.siteSound.play(!this.open || document.hidden);
+            // Tab in the background and no push set up: a system notification from here
+            if (document.hidden) window.sitePush.show(cfg.notifyTitle, m.unsent ? this.t.they_unsent : this.snippet(m), cfg.notifyUrl, 'chat-user');
         },
         // "Let's talk" above the button: types itself out, waits, erases, again — forever
         typeHello() {
@@ -568,10 +555,23 @@ window.studentChat = function (cfg) {
                 <span x-show="!theyTyping">{{ __('site.chat.subtitle') }}</span>
                 <span x-show="theyTyping" x-cloak class="rc-chat-typing-text">{{ __('site.chat.typing') }}</span>
             </div>
+            <button type="button" class="rc-chat-icon" @click="toggleSound()" :aria-pressed="soundOn.toString()"
+                    :title="soundOn ? @js(__('site.chat.sound_off')) : @js(__('site.chat.sound_on'))"
+                    :aria-label="soundOn ? @js(__('site.chat.sound_off')) : @js(__('site.chat.sound_on'))">
+                <svg x-show="soundOn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z" /><path d="M15.5 8.5a5 5 0 010 7" /><path d="M18.5 5.5a9 9 0 010 13" /></svg>
+                <svg x-show="!soundOn" x-cloak viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z" /><path d="M22 9l-6 6M16 9l6 6" /></svg>
+            </button>
             <button type="button" class="rc-chat-icon" @click="hide()" aria-label="{{ __('site.chat.close') }}">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
         </header>
+
+        <div class="rc-chat-notify" x-show="askPush" x-cloak>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>
+            <span>{{ __('site.chat.notify_ask') }}</span>
+            <button type="button" class="rc-chat-notify-on" @click="enablePush()">{{ __('site.chat.notify_on') }}</button>
+            <button type="button" class="rc-chat-notify-later" @click="pushNotNow()">{{ __('site.chat.notify_later') }}</button>
+        </div>
 
         <div class="rc-chat-body" x-ref="body" @scroll.passive="pop && closeTools()" @click="if (!$event.target.closest('.rc-chat-line')) closeTools()">
             <!-- Profile intro, like the top of a Messenger conversation -->
@@ -834,6 +834,13 @@ window.studentChat = function (cfg) {
     .rc-chat-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 0; border-radius: 9999px; background: transparent; color: #D87C2E; cursor: pointer; }
     .rc-chat-icon:hover { background: #FAF3EA; }
 
+    .rc-chat-notify { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 9px 12px; background: #FBF6EE; border-bottom: 1px solid rgba(44,37,32,0.08); font-size: 12.5px; line-height: 1.35; color: #5A4E44; }
+    .rc-chat-notify svg { flex: none; color: #C36720; }
+    .rc-chat-notify span { flex: 1 1 150px; }
+    .rc-chat-notify button { font: inherit; font-weight: 600; border-radius: 9999px; padding: 4px 11px; cursor: pointer; }
+    .rc-chat-notify-on { background: #C36720; color: #fff; border: 0; }
+    .rc-chat-notify-on:hover { background: #A9561A; }
+    .rc-chat-notify-later { background: transparent; color: #7A6D62; border: 1px solid rgba(44,37,32,0.15); }
     .rc-chat-body { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 8px 12px 12px; overscroll-behavior: contain; }
     .rc-chat-intro { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px 12px 16px; }
     .rc-chat-intro img { width: 72px; height: 72px; border-radius: 9999px; object-fit: cover; margin-bottom: 8px; }

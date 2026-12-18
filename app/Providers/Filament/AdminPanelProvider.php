@@ -44,6 +44,8 @@ class AdminPanelProvider extends PanelProvider
             ->widgets([
                 AccountWidget::class,
             ])
+            // Sound + pop-up + notifications when a user writes in the chat (any admin page)
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => auth()->check() ? view('filament.chat-alerts') : '')
             ->renderHook(PanelsRenderHook::HEAD_START, fn () => new \Illuminate\Support\HtmlString(\App\Support\BrowserTimezone::SCRIPT))
             ->renderHook(
                 PanelsRenderHook::HEAD_END,

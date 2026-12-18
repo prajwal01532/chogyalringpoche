@@ -116,7 +116,7 @@
                     <section class="db-strip"
                              x-data="{
                                  atStart: true, atEnd: true,
-                                 upd() { const e = this.$refs.track; this.atStart = e.scrollLeft <= 2; this.atEnd = e.scrollLeft + e.clientWidth >= e.scrollWidth - 2; },
+                                 upd() { const e = this.$refs.track; if (!e) return; this.atStart = e.scrollLeft <= 2; this.atEnd = e.scrollLeft + e.clientWidth >= e.scrollWidth - 2; },
                                  by(dir) { const e = this.$refs.track; e.scrollBy({ left: dir * e.clientWidth * 0.85, behavior: 'smooth' }); },
                                  wheel(ev) {
                                      const e = this.$refs.track, max = e.scrollWidth - e.clientWidth;
@@ -126,7 +126,7 @@
                                      e.scrollLeft += ev.deltaY;
                                  }
                              }"
-                             x-init="$nextTick(() => upd()); new ResizeObserver(() => upd()).observe($refs.track)">
+                             x-init="$nextTick(() => upd()); if ($refs.track) new ResizeObserver(() => upd()).observe($refs.track)">
                         <div class="db-head">
                             <h2><button type="button" class="db-head-link" @click="go('courses')"><?php echo e(__('site.dashboard.nav_courses')); ?> <?php echo $svg('arrow', 15); ?></button></h2>
                             <div class="db-strip-nav">
@@ -570,7 +570,6 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
     }
 </style>
 
-<?php echo $__env->make('student.partials.chat', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
  <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal5863877a5171c196453bfa0bd807e410)): ?>

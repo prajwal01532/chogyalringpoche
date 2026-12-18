@@ -392,6 +392,14 @@ Route::prefix('my-courses')->middleware('auth:student')->controller(\App\Http\Co
     Route::post('/avatar/remove', 'removeAvatar')->name('student.avatar.remove');
 });
 
+// Phone/computer notifications for chat messages (see App\Http\Controllers\PushController, public/sw.js)
+Route::controller(\App\Http\Controllers\PushController::class)->group(function () {
+    Route::post('push/subscribe', 'subscribe')->middleware('throttle:30,1')->name('push.subscribe');
+    Route::post('push/unsubscribe', 'unsubscribe')->middleware('throttle:30,1')->name('push.unsubscribe');
+    Route::get('push/inbox', 'inbox')->middleware('throttle:120,1')->name('push.inbox');
+    Route::get('admin/chat-alerts', 'adminAlerts')->middleware(['auth', 'throttle:120,1,chat-alerts'])->name('admin.chat.alerts');
+});
+
 // A file sent in a user's chat, opened from the admin Chats page (admins only)
 Route::get('admin/chat-files/{message}', function (int $message) {
     $user = auth()->user();
