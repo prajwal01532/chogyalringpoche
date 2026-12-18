@@ -13,6 +13,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // The local https gateway for phones (scripts/https-dev-proxy.mjs) runs on this same machine:
+        // trust its X-Forwarded-* headers so links are https. Requests from anywhere else are unaffected.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
+
+        // Set by JavaScript (the browser's time zone), so it is not encrypted
+        $middleware->encryptCookies(except: [\App\Support\BrowserTimezone::COOKIE]);
+
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
         ]);

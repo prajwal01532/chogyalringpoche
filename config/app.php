@@ -67,6 +67,10 @@ return [
 
     'timezone' => 'UTC',
 
+    // Times are stored in UTC and shown in each reader's own time zone (App\Support\BrowserTimezone);
+    // this one is used until the browser has told us its zone.
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Kathmandu'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

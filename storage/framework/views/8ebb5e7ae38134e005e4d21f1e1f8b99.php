@@ -6,7 +6,14 @@
             'send' => route('student.chat.store'),
             'read' => route('student.chat.read'),
             'typing' => route('student.chat.typing'),
+            'react' => route('student.chat.react', ['message' => '__ID__']),
+            'remove' => route('student.chat.remove', ['message' => '__ID__']),
+            'unsend' => route('student.chat.unsend', ['message' => '__ID__']),
         ],
+        'reactions' => \App\Models\ChatMessage::REACTIONS,
+        'maxFileKb' => \App\Models\ChatMessage::ATTACHMENT_MAX_KB,
+        'fileTypes' => \App\Models\ChatMessage::ATTACHMENT_TYPES,
+        'voiceMax' => \App\Models\ChatMessage::VOICE_MAX_SECONDS,
         'csrf' => csrf_token(),
         'unread' => $unreadCount ?? 0,
         'maxLength' => \App\Models\ChatMessage::MAX_LENGTH,
@@ -19,10 +26,72 @@
             'sending' => __('site.chat.sending'),
             'failed' => __('site.chat.failed'),
             'lets_talk' => __('site.chat.lets_talk'),
+            'you_unsent' => __('site.chat.you_unsent'),
+            'they_unsent' => __('site.chat.they_unsent'),
+            'original_unsent' => __('site.chat.original_unsent'),
+            'you_replied' => __('site.chat.you_replied'),
+            'you_replied_self' => __('site.chat.you_replied_self'),
+            'they_replied' => __('site.chat.they_replied'),
+            'they_replied_self' => __('site.chat.they_replied_self'),
+            'replying_to_them' => __('site.chat.replying_to_them'),
+            'replying_to_self' => __('site.chat.replying_to_self'),
+            'photo' => __('site.chat.photo'),
+            'video' => __('site.chat.video'),
+            'file_too_big' => __('site.chat.file_too_big'),
+            'file_type' => __('site.chat.file_type'),
+            'voice_message' => __('site.chat.voice_message'),
+            'audio' => __('site.chat.audio'),
+            'mic_denied' => __('site.chat.mic_denied'),
+            'mic_unsupported' => __('site.chat.mic_unsupported'),
+            'mic_insecure' => __('site.chat.mic_insecure'),
+            'mic_missing' => __('site.chat.mic_missing'),
+            'mic_busy' => __('site.chat.mic_busy'),
         ],
     ];
 ?>
+<?php echo $__env->make('partials.chat-voice', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 <script>
+// New-message sound. Browsers keep page audio muted until the person has clicked, tapped or typed on the
+// page, so the sound player is created/unlocked on the first such gesture (kept outside Alpine on purpose:
+// a proxied AudioContext cannot play).
+window.chatSound = window.chatSound || (() => {
+    let ctx = null;
+    const C = window.AudioContext || window.webkitAudioContext;
+    const unlock = () => {
+        if (!C) return;
+        try {
+            if (!ctx) ctx = new C();
+            if (ctx.state === 'suspended') ctx.resume();
+            // a silent blip: iOS only unlocks after something has actually played
+            const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource();
+            s.buffer = b; s.connect(ctx.destination); s.start(0);
+        } catch (e) {}
+        if (ctx && ctx.state === 'running') ['pointerdown', 'keydown', 'touchend'].forEach(ev => window.removeEventListener(ev, unlock, true));
+    };
+    ['pointerdown', 'keydown', 'touchend'].forEach(ev => window.addEventListener(ev, unlock, true));
+    return {
+        // A soft two-note "pop", like Messenger (quieter while the chat is open and in view)
+        play(loud = true) {
+            if (!ctx) return;
+            const go = () => {
+                try {
+                    const peak = loud ? 0.3 : 0.16;
+                    [[660, 0], [990, 0.11]].forEach(([freq, at]) => {
+                        const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
+                        o.type = 'sine'; o.frequency.value = freq;
+                        g.gain.setValueAtTime(0.0001, t);
+                        g.gain.exponentialRampToValueAtTime(peak, t + 0.015);
+                        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+                        o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.3);
+                    });
+                } catch (e) {}
+            };
+            ctx.state === 'suspended' ? ctx.resume().then(go).catch(() => {}) : go();
+        },
+        get ready() { return !!ctx && ctx.state === 'running'; },
+    };
+})();
+
 window.studentChat = function (cfg) {
     const DAY = 86400000, GROUP_GAP = 10 * 60 * 1000;
     const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -34,6 +103,9 @@ window.studentChat = function (cfg) {
         theyTyping: false, lastPing: 0,
         preview: null, previewTimer: null, bump: false, baseTitle: document.title,
         hello: '', helloDone: false,
+        cursor: null, replyTo: null, active: null, pop: null, dialog: null, reactions: cfg.reactions,
+        files: [], fileError: '', accept: cfg.fileTypes.map(e => '.' + e).join(','),
+        recording: false, recSecs: 0, recorder: null,
 
         init() {
             this.typeHello();
@@ -57,7 +129,12 @@ window.studentChat = function (cfg) {
                 ...options,
                 headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': cfg.csrf, ...(options.headers || {}) },
             });
-            if (!res.ok) throw new Error(res.status);
+            if (!res.ok) {
+                let msg = '';
+                if (res.status === 413) msg = this.t.file_too_big;
+                else { try { const d = await res.json(); msg = (d.errors && Object.values(d.errors)[0][0]) || d.message || ''; } catch (e) {} }
+                const err = new Error(msg || String(res.status)); err.status = res.status; err.userMessage = msg; throw err;
+            }
             return res.json();
         },
         async load(quiet = false) {
@@ -65,6 +142,7 @@ window.studentChat = function (cfg) {
             try {
                 const data = await this.request(cfg.urls.list);
                 this.messages = data.messages;
+                this.cursor = data.cursor;
                 this.unread = data.unread;
                 this.lastId = this.messages.length ? this.messages[this.messages.length - 1].id : 0;
                 this.loaded = true;
@@ -74,7 +152,9 @@ window.studentChat = function (cfg) {
         async poll() {
             if (!this.loaded) { await this.load(!this.open); return; }
             try {
-                const data = await this.request(cfg.urls.list + '?after=' + this.lastId);
+                const data = await this.request(cfg.urls.list + '?after=' + this.lastId + (this.cursor ? '&since=' + encodeURIComponent(this.cursor) : ''));
+                this.cursor = data.cursor;
+                this.applyChanges(data.changed || []);
                 const known = new Set(this.messages.map(m => m.id));
                 const fresh = data.messages.filter(m => !known.has(m.id));
                 if (fresh.length) {
@@ -82,12 +162,21 @@ window.studentChat = function (cfg) {
                     this.lastId = fresh[fresh.length - 1].id;
                     this.scrollDown();
                     const incoming = fresh.filter(m => !m.mine);
-                    if (incoming.length && (!this.open || document.hidden)) this.notify(incoming[incoming.length - 1]);
+                    if (incoming.length) this.notify(incoming[incoming.length - 1]); // sound every time; pop-up when closed
                 }
                 this.unread = data.unread;
                 this.theyTyping = !!data.typing;
                 if (this.open && this.unread) this.markRead();
             } catch (e) {}
+        },
+        // Older messages that changed elsewhere: a reaction, an unsend, a removal, "Seen"
+        applyChanges(changed) {
+            changed.forEach((c) => {
+                const i = this.messages.findIndex(m => m.id === c.id);
+                if (i === -1) return;
+                if (c.removed) this.messages.splice(i, 1);
+                else this.messages.splice(i, 1, c);
+            });
         },
         schedule() {
             clearTimeout(this.timer);
@@ -103,16 +192,16 @@ window.studentChat = function (cfg) {
             this.schedule();
             this.$nextTick(() => this.$refs.input && this.$refs.input.focus());
         },
-        hide() { this.open = false; this.stopTyping(); this.schedule(); },
+        hide() { this.open = false; this.stopTyping(); this.cancelVoice(); this.schedule(); },
 
         // ---- new message from Rinpoche: Messenger-style pop-up + sound ----------------------
         notify(m) {
             if (!this.open) {
-                this.preview = { body: m.body };
+                this.preview = { body: m.unsent ? this.t.they_unsent : this.snippet(m) };
                 clearTimeout(this.previewTimer);
                 this.previewTimer = setTimeout(() => this.closePreview(), 9000);
             }
-            this.ding();
+            window.chatSound.play(!this.open || document.hidden);
         },
         // "Let's talk" above the button: types itself out, waits, erases, again — forever
         typeHello() {
@@ -131,19 +220,6 @@ window.studentChat = function (cfg) {
             setTimeout(step, 1200);
         },
         closePreview() { this.preview = null; clearTimeout(this.previewTimer); },
-        ding() {
-            try {
-                const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-                const ctx = this._ctx || (this._ctx = new C());
-                [[880, 0], [1320, 0.12]].forEach(([freq, at]) => {
-                    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
-                    o.type = 'sine'; o.frequency.value = freq;
-                    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
-                    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.3);
-                });
-            } catch (e) {}
-        },
-
         // ---- typing indicator (Rinpoche's team sees "Typing…") -------------------------------
         typingPing() {
             if (!this.draft.trim()) return this.stopTyping();
@@ -165,34 +241,245 @@ window.studentChat = function (cfg) {
         },
 
         // ---- sending --------------------------------------------------------------
+        // Text, files, or both: each file goes as its own message (the text rides along with the first one)
         async send(retry = null) {
-            const body = retry ? retry.body : this.draft.trim();
-            if (!body || body.length > this.maxLength) return;
-            let temp = retry;
-            if (!temp) {
-                temp = { id: 'tmp' + (++this.tempId), mine: true, body, at: new Date().toISOString(), read: false, pending: true };
-                this.messages.push(temp);
-                temp = this.messages[this.messages.length - 1]; // Alpine's reactive copy, so status changes show
-                this.draft = '';
-                this.lastPing = 0; // sending clears "Typing…" on the server
-                this.$nextTick(() => this.resize());
-                this.scrollDown();
-            }
-            temp.pending = true; temp.failed = false;
-            try {
-                const data = await this.request(cfg.urls.send, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ body }),
+            if (retry) return this.deliver(retry);
+            const text = this.draft.trim();
+            if ((!text && !this.files.length) || text.length > this.maxLength) return;
+            const files = this.files.splice(0);
+            const r = this.replyTo;
+            this.replyTo = null; this.fileError = '';
+            this.draft = '';
+            this.lastPing = 0; // sending clears "Typing…" on the server
+            this.$nextTick(() => this.resize());
+            const items = files.length
+                ? files.map((f, i) => ({ body: i === 0 ? text : '', upload: f.file, file: { kind: f.kind, name: f.name, size: f.size, url: f.url } }))
+                : [{ body: text }];
+            const temps = items.map((it, i) => {
+                this.messages.push({
+                    id: 'tmp' + (++this.tempId), mine: true, body: it.body, file: it.file || null, upload: it.upload || null,
+                    at: new Date().toISOString(), read: false, pending: true,
+                    replyToId: i === 0 && r ? r.id : null, reply: i === 0 && r ? { id: r.id, mine: r.mine, unsent: false, text: this.snippet(r) } : null,
                 });
+                return this.messages[this.messages.length - 1]; // Alpine's reactive copy, so status changes show
+            });
+            this.scrollDown();
+            for (const temp of temps) await this.deliver(temp); // one after another, so they keep their order
+        },
+        async deliver(temp) {
+            temp.pending = true; temp.failed = false; temp.error = '';
+            try {
+                let options;
+                if (temp.upload) {
+                    const fd = new FormData();
+                    fd.append('body', temp.body || '');
+                    fd.append('file', temp.upload);
+                    if (temp.voice) { fd.append('voice', '1'); fd.append('duration', String(temp.duration || 0)); }
+                    if (temp.replyToId) fd.append('reply_to', temp.replyToId);
+                    options = { method: 'POST', body: fd };
+                } else {
+                    options = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: temp.body, reply_to: temp.replyToId || null }) };
+                }
+                const data = await this.request(cfg.urls.send, options);
                 const i = this.messages.indexOf(temp);
                 if (i !== -1) this.messages.splice(i, 1, data.message);
                 this.lastId = Math.max(this.lastId, data.message.id);
             } catch (e) {
-                temp.pending = false; temp.failed = true;
+                temp.pending = false; temp.failed = true; temp.error = e.userMessage || '';
             }
         },
+
+        // ---- files: paperclip, paste --------------------------------------------------
+        addFiles(list) {
+            this.fileError = '';
+            [...(list || [])].forEach((file) => {
+                const ext = (file.name.split('.').pop() || '').toLowerCase();
+                if (!cfg.fileTypes.includes(ext)) { this.fileError = this.t.file_type + ' (' + file.name + ')'; return; }
+                if (file.size > cfg.maxFileKb * 1024) { this.fileError = this.t.file_too_big; return; }
+                if (this.files.length >= 10) return;
+                const kind = /^image\/(jpeg|png|gif|webp)$/.test(file.type) ? 'image'
+                    : (/^audio\//.test(file.type) ? 'audio' : (/^video\/(mp4|webm|quicktime)$/.test(file.type) ? 'video' : 'file'));
+                this.files.push({ file, name: file.name, size: this.humanSize(file.size), kind, url: URL.createObjectURL(file) });
+            });
+            this.$nextTick(() => this.$refs.input && this.$refs.input.focus());
+        },
+        removeFile(i) { const f = this.files.splice(i, 1)[0]; if (f) URL.revokeObjectURL(f.url); },
+        paste(e) {
+            const files = [...(e.clipboardData ? e.clipboardData.files : [])];
+            if (files.length) { e.preventDefault(); this.addFiles(files); }
+        },
+        humanSize(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : (b >= 1024 ? Math.round(b / 1024) + ' KB' : b + ' B'); },
+        // Web links in a message become clickable; everything else stays plain text
+        linkify(text) {
+            const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const re = /\b(?:https?:\/\/|www\.)[^\s<>"']+/gi;
+            let out = '', pos = 0, m;
+            text = text || '';
+            while ((m = re.exec(text))) {
+                let url = m[0].replace(/[.,;:!?)\]}'"]+$/, '');
+                out += esc(text.slice(pos, m.index));
+                const href = /^https?:\/\//i.test(url) ? url : 'https://' + url;
+                out += '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer nofollow" class="chat-link">' + esc(url) + '</a>';
+                pos = m.index + url.length; re.lastIndex = pos;
+            }
+            return out + esc(text.slice(pos));
+        },
+        settle() { const b = this.$refs.body; if (b && b.scrollHeight - b.scrollTop - b.clientHeight < 400) b.scrollTop = b.scrollHeight; },
+        fileLabel(f) {
+            return ({ image: '📷 ' + this.t.photo, video: '🎬 ' + this.t.video, voice: '🎤 ' + this.t.voice_message, audio: '🎵 ' + f.name })[f.kind] || '📎 ' + f.name;
+        },
+
+        // ---- voice messages: tap the mic, talk, send (or ✕ to throw it away) -----------
+        async startVoice() {
+            this.fileError = '';
+            const rec = window.chatVoiceRecorder();
+            const why = (p) => this.t['mic_' + p] || this.t.mic_denied;
+            const before = window.chatMicProblem(null);
+            if (before) { this.fileError = why(before); return; }
+            try {
+                await rec.start((s) => { this.recSecs = s; if (s >= cfg.voiceMax) this.sendVoice(); });
+            } catch (e) { rec.cancel(); this.fileError = why(window.chatMicProblem(e)); return; }
+            this.recorder = rec;
+            this.recording = true;
+            this.recSecs = 0;
+        },
+        cancelVoice() {
+            if (this.recorder) this.recorder.cancel();
+            this.recorder = null; this.recording = false; this.recSecs = 0;
+        },
+        async sendVoice() {
+            if (!this.recording || !this.recorder) return;
+            this.recording = false;
+            const rec = this.recorder; this.recorder = null;
+            const r = await rec.stop();
+            this.recSecs = 0;
+            if (!r || !r.file.size) return;
+            const r2 = this.replyTo; this.replyTo = null;
+            this.messages.push({
+                id: 'tmp' + (++this.tempId), mine: true, body: '', at: new Date().toISOString(), read: false, pending: true,
+                file: { kind: 'voice', name: r.file.name, size: this.humanSize(r.file.size), url: URL.createObjectURL(r.file), duration: r.duration },
+                upload: r.file, voice: true, duration: r.duration,
+                replyToId: r2 ? r2.id : null, reply: r2 ? { id: r2.id, mine: r2.mine, unsent: false, text: this.snippet(r2) } : null,
+            });
+            const temp = this.messages[this.messages.length - 1];
+            this.scrollDown();
+            await this.deliver(temp);
+        },
+        fmtSecs(s) { return window.chatVoiceFmt(s); },
+
+        // ---- reply, react, remove for you, unsend for everyone ----------------------------
+        url(name, id) { return cfg.urls[name].replace('__ID__', id); },
+        real(m) { return typeof m.id === 'number' && !m.pending && !m.failed; },
+        hasText(m) { return m.unsent || !m.file || !!(m.body && m.body.trim()) || !!m.parts; },
+        snippet(m) {
+            const text = (m.parts ? m.parts.subject : m.body) || '';
+            if (!text.trim() && m.file) return this.fileLabel(m.file);
+            const flat = text.replace(/\s+/g, ' ').trim();
+            return flat.length > 110 ? flat.slice(0, 109) + '…' : flat;
+        },
+        toggleActive(m) {
+            if (!this.real(m)) return;
+            const same = this.active === m.id;
+            this.closeTools();
+            if (!same) this.active = m.id;
+        },
+        closeTools() { this.active = null; this.pop = null; },
+        // Messenger-style pop-ups (emoji bar, "More" menu): they float above the chat (position: fixed),
+        // above the message or below it when there is no room, and always stay inside the chat window.
+        openPop(type, m, anchor) {
+            if (!this.real(m)) return;
+            if (this.pop && this.pop.type === type && this.pop.id === m.id) return this.closeTools();
+            this.active = m.id;
+            this.pop = { type, id: m.id, x: -9999, y: -9999, ready: false };
+            this.$nextTick(() => requestAnimationFrame(() => this.placePop(anchor)));
+        },
+        placePop(anchor) {
+            const p = this.$refs.pop, win = this.$refs.win;
+            if (!this.pop || !p || !win || !anchor || !anchor.isConnected) return this.closeTools();
+            const r = anchor.getBoundingClientRect(), box = win.getBoundingClientRect(), body = this.$refs.body.getBoundingClientRect();
+            const w = p.offsetWidth, h = p.offsetHeight, gap = 6;
+            const minTop = body.top + 4, maxBottom = box.bottom - 8;
+            let top = r.top - h - gap;                                   // above the message, like Messenger
+            if (top < minTop) top = r.bottom + gap;                       // no room above: below it
+            if (top + h > maxBottom) top = Math.max(minTop, maxBottom - h); // still keep it inside the window
+            let left = r.left + r.width / 2 - w / 2;
+            left = Math.max(box.left + 8, Math.min(left, box.right - w - 8));
+            this.pop = { ...this.pop, x: Math.round(left), y: Math.round(top), ready: true };
+        },
+        popMsg() { return this.pop ? this.messages.find(m => m.id === this.pop.id) : null; },
+        myReaction(e) { const m = this.popMsg(); return !!(m && m.reactions && m.reactions.mine === e); },
+        copyText(m) {
+            if (!m || m.unsent) return '';
+            return m.parts ? [m.parts.greeting, m.parts.subject, m.parts.text].filter(Boolean).join('\n\n') : (m.body || '');
+        },
+        async copy(m) {
+            this.closeTools();
+            try { await navigator.clipboard.writeText(this.copyText(m)); } catch (e) {}
+        },
+        // "Remove" asks first, like Messenger: unsend for everyone (own messages) or remove for you
+        askRemove(m) {
+            this.closeTools();
+            if (!m) return;
+            this.dialog = { msg: m, choice: m.mine && !m.unsent ? 'unsend' : 'remove' };
+        },
+        confirmRemove() {
+            const d = this.dialog; this.dialog = null;
+            if (!d) return;
+            d.choice === 'unsend' ? this.unsend(d.msg) : this.removeForMe(d.msg);
+        },
+        escape() {
+            if (this.dialog) this.dialog = null;
+            else if (this.recording) this.cancelVoice();
+            else if (this.pop) this.closeTools();
+            else if (this.open) this.hide();
+        },
+        startReply(m) {
+            this.closeTools();
+            this.replyTo = m;
+            this.$nextTick(() => this.$refs.input && this.$refs.input.focus());
+        },
+        replace(updated) {
+            const i = this.messages.findIndex(m => m.id === updated.id);
+            if (i !== -1) this.messages.splice(i, 1, updated);
+        },
+        async react(m, emoji) {
+            this.closeTools();
+            const before = m.reactions;
+            const mine = m.reactions && m.reactions.mine === emoji ? null : emoji;
+            const next = { ...(m.reactions || {}) };
+            if (mine) next.mine = mine; else delete next.mine;
+            this.replace({ ...m, reactions: Object.keys(next).length ? next : null });
+            try {
+                const data = await this.request(this.url('react', m.id), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ emoji }) });
+                this.replace(data.message);
+            } catch (e) { this.replace({ ...m, reactions: before }); }
+        },
+        async removeForMe(m) {
+            this.closeTools();
+            if (this.replyTo && this.replyTo.id === m.id) this.replyTo = null;
+            const i = this.messages.indexOf(this.messages.find(x => x.id === m.id));
+            if (i !== -1) this.messages.splice(i, 1);
+            try { await this.request(this.url('remove', m.id), { method: 'POST' }); }
+            catch (e) { this.load(true); }
+        },
+        async unsend(m) {
+            this.closeTools();
+            if (this.replyTo && this.replyTo.id === m.id) this.replyTo = null;
+            this.replace({ ...m, unsent: true, body: '', parts: null, file: null, reply: null, reactions: null });
+            try { const data = await this.request(this.url('unsend', m.id), { method: 'POST' }); this.replace(data.message); }
+            catch (e) { this.replace(m); }
+        },
+        quoteLabel(m) {
+            if (m.mine) return m.reply.mine ? this.t.you_replied_self : this.t.you_replied;
+            return m.reply.mine ? this.t.they_replied : this.t.they_replied_self;
+        },
+        jumpTo(id) {
+            const el = document.getElementById('rcm-' + id); if (!el) return;
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.remove('is-flash'); void el.offsetWidth; el.classList.add('is-flash');
+        },
         keydown(e) {
+            if (e.key === 'Escape' && this.replyTo) { e.stopPropagation(); this.replyTo = null; return; }
             if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); this.send(); }
         },
         resize() {
@@ -240,7 +527,7 @@ window.studentChat = function (cfg) {
 };
 </script>
 
-<div x-data="studentChat(<?php echo \Illuminate\Support\Js::from($chatConfig)->toHtml() ?>)" class="rc-chat" @keydown.escape.window="open && hide()">
+<div x-data="studentChat(<?php echo \Illuminate\Support\Js::from($chatConfig)->toHtml() ?>)" class="rc-chat" @keydown.escape.window="escape()" @resize.window="pop && closeTools()">
     <!-- Launcher: Rinpoche's photo with the unread count -->
     <!-- "Let's talk" bubble pointing at the chat button -->
     <button type="button" class="rc-chat-hello" x-show="!open && !preview" x-cloak @click="show()"
@@ -271,7 +558,7 @@ window.studentChat = function (cfg) {
     </button>
 
     <!-- Chat window -->
-    <section class="rc-chat-window" x-show="open" x-cloak x-transition.opacity.duration.150ms role="dialog" aria-label="<?php echo e(\App\Models\ChatMessage::RINPOCHE_NAME); ?>">
+    <section class="rc-chat-window" x-ref="win" x-show="open" x-cloak x-transition.opacity.duration.150ms role="dialog" aria-label="<?php echo e(\App\Models\ChatMessage::RINPOCHE_NAME); ?>">
         <header class="rc-chat-head">
             <img src="<?php echo e(\App\Models\ChatMessage::rinpocheAvatarUrl()); ?>" alt="" class="rc-chat-avatar">
             <div class="rc-chat-who">
@@ -284,7 +571,7 @@ window.studentChat = function (cfg) {
             </button>
         </header>
 
-        <div class="rc-chat-body" x-ref="body">
+        <div class="rc-chat-body" x-ref="body" @scroll.passive="pop && closeTools()" @click="if (!$event.target.closest('.rc-chat-line')) closeTools()">
             <!-- Profile intro, like the top of a Messenger conversation -->
             <div class="rc-chat-intro">
                 <img src="<?php echo e(\App\Models\ChatMessage::rinpocheAvatarUrl()); ?>" alt="">
@@ -300,16 +587,74 @@ window.studentChat = function (cfg) {
                         <div class="rc-chat-sep" x-text="row.label"></div>
                     </template>
                     <template x-if="!row.sep">
-                        <div class="rc-chat-row" :class="{ 'is-mine': row.msg.mine, 'starts': row.startsGroup, 'ends': row.endsGroup }">
+                        <div class="rc-chat-row" :id="'rcm-' + row.msg.id" :class="{ 'is-mine': row.msg.mine, 'starts': row.startsGroup, 'ends': row.endsGroup, 'is-active': active === row.msg.id, 'has-reaction': row.msg.reactions }">
                             <img x-show="!row.msg.mine" :style="row.endsGroup ? '' : 'visibility:hidden'" src="<?php echo e(\App\Models\ChatMessage::rinpocheAvatarUrl()); ?>" alt="" class="rc-chat-mini">
                             <div class="rc-chat-col">
-                                <div class="rc-chat-bubble" :class="{ 'is-failed': row.msg.failed, 'is-pending': row.msg.pending }" :title="row.full" x-text="row.msg.body"></div>
+                                <!-- the message this one replies to -->
+                                <template x-if="row.msg.reply">
+                                    <button type="button" class="rc-chat-quote" @click="jumpTo(row.msg.reply.id)">
+                                        <span class="rc-chat-quote-label"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg><span x-text="quoteLabel(row.msg)"></span></span>
+                                        <span class="rc-chat-quote-text" :class="{ 'is-unsent': row.msg.reply.unsent }" x-text="row.msg.reply.unsent ? t.original_unsent : row.msg.reply.text"></span>
+                                    </button>
+                                </template>
+                                <div class="rc-chat-line">
+                                    <div class="rc-chat-bubble-wrap">
+                                        <!-- photo / video / document -->
+                                        <template x-if="row.msg.file && !row.msg.unsent">
+                                            <div class="rc-chat-att" :class="{ 'is-pending': row.msg.pending, 'is-failed': row.msg.failed }" @contextmenu.prevent="toggleActive(row.msg)" :title="row.full">
+                                                <template x-if="row.msg.file.kind === 'image'">
+                                                    <a :href="row.msg.pending ? null : row.msg.file.url" target="_blank" rel="noopener"><img :src="row.msg.file.url" :alt="row.msg.file.name" loading="lazy" @load="settle()"></a>
+                                                </template>
+                                                <template x-if="row.msg.file.kind === 'voice' || row.msg.file.kind === 'audio'">
+                                                    <div>
+                                                        <div class="vp" x-data="chatVoicePlayer(row.msg.file.url, row.msg.file.duration)" :class="{ 'is-failed': failed }">
+                                                            <button type="button" class="vp-btn" @click.stop="toggle()" :aria-label="playing ? 'Pause' : 'Play'">
+                                                                <svg x-show="!playing" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13a1 1 0 001.5.86l10.4-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z"/></svg>
+                                                                <svg x-show="playing" x-cloak viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+                                                            </button>
+                                                            <div class="vp-wave" @click.stop="seek($event)"><template x-for="(h, i) in bars" :key="i"><i :style="'height:' + h + 'px'" :class="{ on: (i + 0.5) / bars.length * 100 <= pct }"></i></template></div>
+                                                            <span class="vp-time" x-text="label"></span>
+                                                        </div>
+                                                        <span class="vp-name" x-show="row.msg.file.kind === 'audio'" x-text="'🎵 ' + row.msg.file.name" :title="row.msg.file.name"></span>
+                                                    </div>
+                                                </template>
+                                                <template x-if="row.msg.file.kind === 'video'">
+                                                    <video :src="row.msg.file.url" controls preload="metadata" playsinline @loadedmetadata="settle()"></video>
+                                                </template>
+                                                <template x-if="row.msg.file.kind === 'file'">
+                                                    <a class="rc-chat-filecard" :href="row.msg.pending ? null : row.msg.file.url" target="_blank" rel="noopener">
+                                                        <span class="rc-chat-fileicon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg></span>
+                                                        <span class="rc-chat-filemeta"><strong x-text="row.msg.file.name"></strong><small x-text="row.msg.file.size"></small></span>
+                                                    </a>
+                                                </template>
+                                            </div>
+                                        </template>
+                                        <div class="rc-chat-bubble" x-show="hasText(row.msg)" :class="{ 'is-failed': row.msg.failed, 'is-pending': row.msg.pending, 'is-unsent': row.msg.unsent, 'has-file': row.msg.file && !row.msg.unsent }" :title="row.full" @click="if (!$event.target.closest('a')) toggleActive(row.msg)"><template x-if="row.msg.unsent"><span x-text="row.msg.mine ? t.you_unsent : t.they_unsent"></span></template><template x-if="!row.msg.unsent && !row.msg.parts"><span x-html="linkify(row.msg.body)"></span></template><template x-if="!row.msg.unsent && row.msg.parts"><span><span x-show="row.msg.parts.greeting" x-text="row.msg.parts.greeting + '\n\n'"></span><strong class="rc-chat-subject" x-html="linkify(row.msg.parts.subject)"></strong><span x-show="row.msg.parts.text" x-html="'\n\n' + linkify(row.msg.parts.text)"></span></span></template></div>
+                                        <!-- reactions: yours and Rinpoche's -->
+                                        <button type="button" class="rc-chat-reacts" x-show="row.msg.reactions" x-cloak @click.stop="real(row.msg) && openPop('react', row.msg, $event.currentTarget)" aria-label="<?php echo e(__('site.chat.react')); ?>">
+                                            <span x-show="row.msg.reactions && row.msg.reactions.theirs" x-text="row.msg.reactions && row.msg.reactions.theirs"></span><span x-show="row.msg.reactions && row.msg.reactions.mine" x-text="row.msg.reactions && row.msg.reactions.mine"></span>
+                                        </button>
+                                    </div>
+                                    <!-- hover (or tap) tools -->
+                                    <div class="rc-chat-tools" x-show="real(row.msg)">
+                                        <button type="button" x-show="!row.msg.unsent" @click.stop="openPop('react', row.msg, $event.currentTarget)" :class="{ 'is-on': pop && pop.type === 'react' && pop.id === row.msg.id }" title="<?php echo e(__('site.chat.react')); ?>" aria-label="<?php echo e(__('site.chat.react')); ?>">
+                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="3"/></svg>
+                                        </button>
+                                        <button type="button" x-show="!row.msg.unsent" @click.stop="startReply(row.msg)" title="<?php echo e(__('site.chat.reply')); ?>" aria-label="<?php echo e(__('site.chat.reply')); ?>">
+                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>
+                                        </button>
+                                        <button type="button" @click.stop="openPop('menu', row.msg, $event.currentTarget)" :class="{ 'is-on': pop && pop.type === 'menu' && pop.id === row.msg.id }" title="<?php echo e(__('site.chat.more')); ?>" aria-label="<?php echo e(__('site.chat.more')); ?>">
+                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
                                 <div class="rc-chat-meta" x-show="row.endsGroup">
                                     <span x-text="row.time" :title="row.full"></span>
                                     <template x-if="row.msg.mine && (row.isLastMine || row.msg.failed || row.msg.pending)">
                                         <span>
                                             · <span x-text="status(row.msg)"></span>
-                                            <button type="button" x-show="row.msg.failed" @click="send(row.msg)" class="rc-chat-retry"><?php echo e(__('site.chat.retry')); ?></button>
+                                            <button type="button" x-show="row.msg.failed && !row.msg.error" @click="send(row.msg)" class="rc-chat-retry"><?php echo e(__('site.chat.retry')); ?></button>
+                                            <span x-show="row.msg.error" class="rc-chat-error" x-text="row.msg.error"></span>
                                         </span>
                                     </template>
                                 </div>
@@ -328,15 +673,113 @@ window.studentChat = function (cfg) {
             </div>
         </div>
 
+        <!-- "Remove" asks first, like Messenger -->
+        <div class="rc-dialog-backdrop" x-show="dialog" x-cloak x-transition.opacity.duration.120ms @click.self="dialog = null">
+            <template x-if="dialog">
+            <div class="rc-dialog" role="alertdialog" aria-modal="true" aria-labelledby="rc-dialog-title">
+                <h3 id="rc-dialog-title"><?php echo e(__('site.chat.remove_title')); ?></h3>
+                <template x-if="dialog.msg.mine && !dialog.msg.unsent">
+                    <label class="rc-dialog-opt">
+                        <input type="radio" value="unsend" x-model="dialog.choice">
+                        <span><strong><?php echo e(__('site.chat.unsend')); ?></strong><small><?php echo e(__('site.chat.unsend_desc')); ?></small></span>
+                    </label>
+                </template>
+                <label class="rc-dialog-opt">
+                    <input type="radio" value="remove" x-model="dialog.choice">
+                    <span><strong><?php echo e(__('site.chat.remove_for_you')); ?></strong><small><?php echo e(__('site.chat.remove_desc')); ?></small></span>
+                </label>
+                <div class="rc-dialog-actions">
+                    <button type="button" @click="dialog = null"><?php echo e(__('site.chat.cancel')); ?></button>
+                    <button type="button" class="is-primary" @click="confirmRemove()"><?php echo e(__('site.chat.remove')); ?></button>
+                </div>
+            </div>
+            </template>
+        </div>
+
+        <div class="rc-chat-foot">
+        <!-- Replying to … -->
+        <div class="rc-chat-replybar" x-show="replyTo" x-cloak>
+            <div>
+                <strong x-text="replyTo && (replyTo.mine ? t.replying_to_self : t.replying_to_them)"></strong>
+                <span x-text="replyTo && snippet(replyTo)"></span>
+            </div>
+            <button type="button" @click="replyTo = null; $refs.input.focus()" aria-label="<?php echo e(__('site.chat.cancel_reply')); ?>">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+        </div>
+        <!-- files picked, waiting to be sent -->
+        <div class="rc-chat-tray" x-show="files.length || fileError" x-cloak>
+            <template x-for="(f, i) in files" :key="f.url">
+                <div class="rc-chat-chip">
+                    <template x-if="f.kind === 'image'"><img :src="f.url" alt=""></template>
+                    <template x-if="f.kind !== 'image'"><span class="rc-chat-chip-icon" x-text="f.kind === 'video' ? '🎬' : '📎'"></span></template>
+                    <span class="rc-chat-chip-name" x-text="f.name" :title="f.name"></span>
+                    <button type="button" @click="removeFile(i)" aria-label="<?php echo e(__('site.chat.remove_file')); ?>">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                    </button>
+                </div>
+            </template>
+            <p class="rc-chat-error" x-show="fileError" x-text="fileError"></p>
+        </div>
         <form class="rc-chat-compose" @submit.prevent="send()">
-            <textarea x-ref="input" x-model="draft" rows="1" :maxlength="maxLength"
+            <input type="file" x-ref="file" multiple :accept="accept" class="rc-sr-only" tabindex="-1" @change="addFiles($event.target.files); $event.target.value = ''">
+            <template x-if="recording">
+                <div class="vrec" role="status">
+                    <button type="button" class="vrec-cancel" @click="cancelVoice()" aria-label="<?php echo e(__('site.chat.cancel_recording')); ?>" title="<?php echo e(__('site.chat.cancel_recording')); ?>">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                    </button>
+                    <span class="vrec-dot" aria-hidden="true"></span>
+                    <span class="vrec-time" x-text="fmtSecs(recSecs)"></span>
+                    <span class="vrec-label"><?php echo e(__('site.chat.recording')); ?></span>
+                </div>
+            </template>
+            <button type="button" class="rc-chat-attach" x-show="!recording" @click="$refs.file.click()" title="<?php echo e(__('site.chat.attach')); ?>" aria-label="<?php echo e(__('site.chat.attach')); ?>">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l8.6-8.6a3.7 3.7 0 015.2 5.2l-8.6 8.6a1.8 1.8 0 01-2.6-2.6l7.9-7.9"/></svg>
+            </button>
+            <button type="button" class="vrec-mic" x-show="!recording" @click="startVoice()" title="<?php echo e(__('site.chat.record')); ?>" aria-label="<?php echo e(__('site.chat.record')); ?>">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+            </button>
+            <textarea x-ref="input" x-show="!recording" x-model="draft" rows="1" :maxlength="maxLength" @paste="paste($event)"
                       @keydown="keydown($event)" @input="resize(); typingPing()" @blur="stopTyping()"
                       placeholder="<?php echo e(__('site.chat.placeholder')); ?>" aria-label="<?php echo e(__('site.chat.placeholder')); ?>"></textarea>
-            <button type="submit" class="rc-chat-send" :disabled="!draft.trim()" aria-label="<?php echo e(__('site.chat.send')); ?>">
+            <button type="button" class="rc-chat-send" x-show="recording" x-cloak @click="sendVoice()" aria-label="<?php echo e(__('site.chat.send_voice')); ?>" title="<?php echo e(__('site.chat.send_voice')); ?>">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3.4 20.4l17.45-7.48a1 1 0 000-1.84L3.4 3.6a.99.99 0 00-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg>
+            </button>
+            <button type="submit" class="rc-chat-send" x-show="!recording" :disabled="!draft.trim() && !files.length" aria-label="<?php echo e(__('site.chat.send')); ?>">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3.4 20.4l17.45-7.48a1 1 0 000-1.84L3.4 3.6a.99.99 0 00-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg>
             </button>
         </form>
+        </div>
     </section>
+
+    <!-- Floating emoji bar / "More" menu (fixed, so the chat's scrolling never cuts it off) -->
+    <div class="rc-pop" x-ref="pop" x-show="pop" x-cloak
+         :style="pop ? 'left:' + pop.x + 'px;top:' + pop.y + 'px;opacity:' + (pop.ready ? 1 : 0) : ''"
+         @click.outside="if (!$event.target.closest('.rc-chat-tools, .rc-chat-reacts')) closeTools()">
+        <template x-if="pop && pop.type === 'react'">
+            <div class="rc-pop-react" role="menu" aria-label="<?php echo e(__('site.chat.react')); ?>">
+                <template x-for="e in reactions" :key="e">
+                    <button type="button" role="menuitem" @click="react(popMsg(), e)" :class="{ 'is-on': myReaction(e) }" x-text="e"></button>
+                </template>
+            </div>
+        </template>
+        <template x-if="pop && pop.type === 'menu'">
+            <div class="rc-pop-menu" role="menu">
+                <button type="button" role="menuitem" x-show="popMsg() && !popMsg().unsent" @click="startReply(popMsg())">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg><?php echo e(__('site.chat.reply')); ?>
+
+                </button>
+                <button type="button" role="menuitem" x-show="copyText(popMsg())" @click="copy(popMsg())">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><?php echo e(__('site.chat.copy')); ?>
+
+                </button>
+                <button type="button" role="menuitem" class="is-danger" @click="askRemove(popMsg())">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg><?php echo e(__('site.chat.remove')); ?>
+
+                </button>
+            </div>
+        </template>
+    </div>
 </div>
 
 <style>
@@ -392,7 +835,7 @@ window.studentChat = function (cfg) {
     .rc-chat-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 0; border-radius: 9999px; background: transparent; color: #D87C2E; cursor: pointer; }
     .rc-chat-icon:hover { background: #FAF3EA; }
 
-    .rc-chat-body { flex: 1; overflow-y: auto; padding: 8px 12px 12px; overscroll-behavior: contain; }
+    .rc-chat-body { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 8px 12px 12px; overscroll-behavior: contain; }
     .rc-chat-intro { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px 12px 16px; }
     .rc-chat-intro img { width: 72px; height: 72px; border-radius: 9999px; object-fit: cover; margin-bottom: 8px; }
     .rc-chat-intro strong { font-size: 16px; font-weight: 600; color: #2C2520; }
@@ -406,8 +849,9 @@ window.studentChat = function (cfg) {
     .rc-chat-row.is-mine { justify-content: flex-end; }
     .rc-chat-mini { width: 28px; height: 28px; border-radius: 9999px; object-fit: cover; flex: none; margin-bottom: 18px; }
     .rc-chat-row.ends .rc-chat-mini { margin-bottom: 18px; }
-    .rc-chat-col { display: flex; flex-direction: column; max-width: 75%; }
+    .rc-chat-col { display: flex; flex-direction: column; max-width: 86%; }
     .rc-chat-row.is-mine .rc-chat-col { align-items: flex-end; }
+    .rc-chat-subject { font-weight: 700; }
     .rc-chat-bubble { padding: 8px 12px; border-radius: 18px; font-size: 14px; line-height: 1.4; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere; background: #F1ECE5; color: #2C2520; }
     .rc-chat-row:not(.is-mine):not(.starts) .rc-chat-bubble { border-top-left-radius: 6px; }
     .rc-chat-row:not(.is-mine):not(.ends) .rc-chat-bubble { border-bottom-left-radius: 6px; }
@@ -415,11 +859,91 @@ window.studentChat = function (cfg) {
     .rc-chat-row.is-mine:not(.starts) .rc-chat-bubble { border-top-right-radius: 6px; }
     .rc-chat-row.is-mine:not(.ends) .rc-chat-bubble { border-bottom-right-radius: 6px; }
     .rc-chat-bubble.is-pending { opacity: 0.7; }
+    /* links, photos, videos, documents */
+    .rc-chat-bubble .chat-link { color: #B45F1C; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+    .rc-chat-row.is-mine .rc-chat-bubble .chat-link { color: #fff; }
+    .rc-chat-att { display: block; max-width: 230px; }
+    .rc-chat-att + .rc-chat-bubble { margin-top: 3px; }
+    .rc-chat-row.is-mine .rc-chat-att { margin-left: auto; }
+    .rc-chat-att.is-pending { opacity: 0.6; }
+    .rc-chat-att.is-failed { outline: 2px solid #F6D7D3; border-radius: 16px; }
+    .rc-chat-att img { display: block; max-width: 100%; max-height: 280px; width: auto; height: auto; border-radius: 16px; object-fit: cover; background: #F1ECE5; }
+    .rc-chat-att video { display: block; width: 230px; max-width: 100%; max-height: 300px; border-radius: 16px; background: #000; }
+    .rc-chat-filecard { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: #F1ECE5; color: #2C2520; text-decoration: none; min-width: 0; max-width: 230px; }
+    .rc-chat-row.is-mine .rc-chat-filecard { background: #FBE9D8; }
+    .rc-chat-filecard:hover { filter: brightness(0.97); }
+    .rc-chat-fileicon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #fff; color: #D87C2E; }
+    .rc-chat-filemeta { min-width: 0; line-height: 1.25; }
+    .rc-chat-filemeta strong { display: block; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rc-chat-filemeta small { font-size: 11px; color: #8A7860; }
+    .rc-chat-error { color: #B42318; font-size: 11px; }
+    .rc-chat-attach { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 9999px; background: transparent; color: #D87C2E; cursor: pointer; }
+    .rc-chat-attach:hover { background: #FAF3EA; }
+    .rc-chat-tray { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; max-height: 120px; overflow-y: auto; }
+    .rc-chat-tray .rc-chat-error { flex-basis: 100%; margin: 0; }
+    .rc-chat-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 4px 4px 4px; border-radius: 10px; background: #F4F0EA; font-size: 12px; color: #2C2520; }
+    .rc-chat-chip img { width: 32px; height: 32px; border-radius: 7px; object-fit: cover; }
+    .rc-chat-chip-icon { width: 32px; text-align: center; font-size: 16px; }
+    .rc-chat-chip-name { max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rc-chat-chip button { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 9999px; background: transparent; color: #8A7860; cursor: pointer; }
+    .rc-chat-chip button:hover { background: #E9E2D8; }
+    /* reply, react, remove/unsend */
+    .rc-chat-line { display: flex; align-items: center; gap: 4px; max-width: 100%; }
+    .rc-chat-row.is-mine .rc-chat-line { flex-direction: row-reverse; }
+    .rc-chat-bubble-wrap { position: relative; min-width: 0; }
+    .rc-chat-row.has-reaction .rc-chat-bubble-wrap { margin-bottom: 14px; }
+    .rc-chat-bubble { cursor: default; }
+    .rc-chat-bubble.is-unsent { background: transparent !important; color: #8A7860 !important; font-style: italic; box-shadow: inset 0 0 0 1px rgba(44,37,32,0.14); }
+    .rc-chat-tools { display: inline-flex; flex: none; gap: 0; opacity: 0; pointer-events: none; transition: opacity 0.12s ease; }
+    .rc-chat-row:hover .rc-chat-tools, .rc-chat-row.is-active .rc-chat-tools { opacity: 1; pointer-events: auto; }
+    @media (hover: none) { .rc-chat-row:hover:not(.is-active) .rc-chat-tools { opacity: 0; pointer-events: none; } }
+    .rc-chat-tools button { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 9999px; background: transparent; color: #A09080; cursor: pointer; }
+    .rc-chat-tools button:hover, .rc-chat-tools button.is-on { background: #F1ECE5; color: #4A4038; }
+    .rc-chat-reacts { position: absolute; bottom: -14px; display: inline-flex; gap: 1px; padding: 1px 5px; border: 0; border-radius: 9999px; background: #fff; font-size: 13px; line-height: 20px; cursor: pointer; box-shadow: 0 1px 4px rgba(44,37,32,0.18); }
+    .rc-chat-row:not(.is-mine) .rc-chat-reacts { right: 6px; }
+    .rc-chat-row.is-mine .rc-chat-reacts { left: 6px; }
+    .rc-pop { position: fixed; z-index: 90; transition: opacity 0.1s ease; }
+    .rc-pop-react { display: flex; gap: 2px; padding: 5px 6px; border-radius: 9999px; background: #fff; box-shadow: 0 6px 24px rgba(44,37,32,0.18), 0 0 0 1px rgba(44,37,32,0.06); }
+    .rc-pop-react button { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 9999px; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; transition: transform 0.12s ease, background 0.12s ease; }
+    .rc-pop-react button:hover { transform: scale(1.22); }
+    .rc-pop-react button.is-on { background: #FAEBDD; }
+    .rc-pop-menu { display: flex; flex-direction: column; min-width: 170px; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 6px 24px rgba(44,37,32,0.18), 0 0 0 1px rgba(44,37,32,0.06); }
+    .rc-pop-menu button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; font: 500 14px/1.2 'Inter', sans-serif; color: #2C2520; cursor: pointer; }
+    .rc-pop-menu button svg { flex: none; color: #6B5F56; }
+    .rc-pop-menu button:hover { background: #F6F1EA; }
+    .rc-pop-menu button.is-danger, .rc-pop-menu button.is-danger svg { color: #B42318; }
+    .rc-dialog-backdrop { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(44,37,32,0.35); }
+    .rc-dialog { width: 100%; max-width: 320px; padding: 18px 16px 14px; border-radius: 14px; background: #fff; box-shadow: 0 16px 40px rgba(44,37,32,0.28); }
+    .rc-dialog h3 { margin: 0 0 12px; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 700; color: #2C2520; text-align: center; }
+    .rc-dialog-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 10px; cursor: pointer; }
+    .rc-dialog-opt:hover { background: #F8F4EE; }
+    .rc-dialog-opt input { margin-top: 3px; accent-color: #D87C2E; flex: none; }
+    .rc-dialog-opt strong { display: block; font-size: 14px; font-weight: 600; color: #2C2520; }
+    .rc-dialog-opt small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; color: #8A7860; }
+    .rc-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .rc-dialog-actions button { padding: 8px 16px; border: 0; border-radius: 8px; background: transparent; font: 600 14px/1.2 'Inter', sans-serif; color: #C36720; cursor: pointer; }
+    .rc-dialog-actions button:hover { background: #FAF3EA; }
+    .rc-dialog-actions button.is-primary { background: #D87C2E; color: #fff; }
+    .rc-dialog-actions button.is-primary:hover { background: #C36720; }
+    .rc-chat-quote { display: flex; flex-direction: column; gap: 2px; max-width: 100%; margin: 0 0 -10px; padding: 0 0 12px; border: 0; background: none; text-align: left; cursor: pointer; font-family: inherit; }
+    .rc-chat-row.is-mine .rc-chat-quote { align-items: flex-end; text-align: right; }
+    .rc-chat-quote-label { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #8A7860; padding: 0 4px; }
+    .rc-chat-quote-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; padding: 7px 12px 16px; border-radius: 16px; background: #F8F5F1; color: #9A8B7C; font-size: 13px; box-shadow: inset 0 0 0 1px rgba(44,37,32,0.06); line-height: 1.35; }
+    .rc-chat-quote-text.is-unsent { font-style: italic; }
+    .rc-chat-row.is-flash .rc-chat-bubble { animation: rc-flash 1.2s ease; }
+    @keyframes rc-flash { 0%, 40% { box-shadow: 0 0 0 3px rgba(216,124,46,0.45); } 100% { box-shadow: 0 0 0 3px rgba(216,124,46,0); } }
+    .rc-chat-replybar { display: flex; align-items: center; gap: 8px; padding: 8px 12px 0 16px; }
+    .rc-chat-replybar div { flex: 1; min-width: 0; line-height: 1.3; }
+    .rc-chat-replybar strong { display: block; font-size: 12px; font-weight: 600; color: #2C2520; }
+    .rc-chat-replybar span { display: block; font-size: 12px; color: #8A7860; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rc-chat-replybar button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 9999px; background: transparent; color: #8A7860; cursor: pointer; }
+    .rc-chat-replybar button:hover { background: #F1ECE5; }
     .rc-chat-bubble.is-failed { background: #F6D7D3 !important; color: #8B2A1F !important; }
     .rc-chat-meta { font-size: 11px; color: #A09080; margin-top: 3px; padding: 0 4px; }
     .rc-chat-retry { border: 0; background: none; padding: 0; margin-left: 4px; color: #C36720; font-size: 11px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 
-    .rc-chat-compose { display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid rgba(44,37,32,0.08); }
+    .rc-chat-foot { border-top: 1px solid rgba(44,37,32,0.08); }
+    .rc-chat-compose { display: flex; align-items: flex-end; gap: 4px; padding: 10px 12px 10px 6px; }
     .rc-chat-compose textarea { flex: 1; resize: none; border: 0; outline: none; background: #F4F0EA; border-radius: 20px; padding: 9px 14px; font: inherit; font-size: 14px; line-height: 1.4; color: #2C2520; max-height: 120px; }
     .rc-chat-compose textarea:focus { box-shadow: 0 0 0 2px rgba(216,124,46,0.25); }
     .rc-chat-send { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 0; border-radius: 9999px; background: transparent; color: #D87C2E; cursor: pointer; }

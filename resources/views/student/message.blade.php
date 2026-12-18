@@ -6,9 +6,11 @@
         </a>
         <article class="bg-white rounded-2xl border border-[rgba(44,37,32,0.06)] p-6 md:p-10">
             <p class="text-xs text-[#8A7860] mb-2">
-                {{ app()->getLocale() === 'zh' ? $msg->created_at->format('Y年m月d日 H:i') : $msg->created_at->format('M d, Y · H:i') }} · Chogyal Rinpoche
+                @php $sentAt = $msg->created_at->copy()->timezone(\App\Support\BrowserTimezone::get()); @endphp
+                <time datetime="{{ $msg->created_at->toIso8601String() }}">{{ app()->getLocale() === 'zh' ? $sentAt->format('Y年m月d日 H:i') : $sentAt->format('M d, Y · g:i A') }}</time> · Chogyal Rinpoche
             </p>
-            <h1 class="font-['Cormorant_Garamond'] text-3xl md:text-4xl font-medium leading-tight mb-6">{{ $msg->subject }}</h1>
+            <p class="text-[#4A4038] mb-3">{{ \App\Models\StudentMessage::greeting($student) }}</p>
+            <h1 class="font-['Cormorant_Garamond'] text-3xl md:text-4xl font-bold leading-tight mb-6">{{ $msg->subject }}</h1>
             <div class="text-[#4A4038] leading-relaxed">{!! nl2br(e($msg->body)) !!}</div>
         </article>
     </div>

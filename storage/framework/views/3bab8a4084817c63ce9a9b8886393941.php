@@ -30,9 +30,25 @@ unset($__defined_vars, $__key, $__value); ?>
 <!DOCTYPE html>
 <html lang="<?php echo e(str_replace('_', '-', app()->getLocale())); ?>">
     <head>
+    <?php echo \App\Support\BrowserTimezone::SCRIPT; ?>
+
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
+
+        
+        <script>
+            (function () {
+                try { if (localStorage.getItem('site-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+                window.toggleSiteTheme = function () {
+                    var root = document.documentElement, dark = root.getAttribute('data-theme') !== 'dark';
+                    root.classList.add('theme-switching');
+                    if (dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+                    try { localStorage.setItem('site-theme', dark ? 'dark' : 'light'); } catch (e) {}
+                    setTimeout(function () { root.classList.remove('theme-switching'); }, 350);
+                };
+            })();
+        </script>
 
         <?php
             // 1. Determine Title
@@ -138,6 +154,24 @@ unset($__defined_vars, $__key, $__value); ?>
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot'))): ?>
             <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        <link rel="stylesheet" href="<?php echo e(asset('css/theme-dark.css')); ?>?v=<?php echo e(@filemtime(public_path('css/theme-dark.css'))); ?>">
+        <style>
+            .theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 10px; border: 1px solid rgba(44,37,32,0.12); background: rgba(255,251,247,0.6); color: #2C2520; cursor: pointer; transition: color 0.2s, border-color 0.2s, background 0.2s; flex: none; }
+            .theme-toggle:hover { color: #D87C2E; border-color: rgba(216,124,46,0.35); }
+            .theme-toggle:focus-visible { outline: 2px solid #D87C2E; outline-offset: 2px; }
+            .theme-toggle-sun { display: none; }
+            html[data-theme="dark"] .theme-toggle { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.14); color: #EFE8DF; }
+            html[data-theme="dark"] .theme-toggle:hover { color: #E39A57; border-color: rgba(216,124,46,0.5); }
+            html[data-theme="dark"] .theme-toggle-moon { display: none; }
+            html[data-theme="dark"] .theme-toggle-sun { display: block; }
+            /* Header menu links: near-black, orange on hover. In dark mode a soft beige, never bright white. */
+            #main-nav .nav-link { color: rgba(12,12,12,0.9); transition: color 0.3s; }
+            #main-nav .nav-link:hover, #main-nav .nav-link:focus-visible { color: #D87C2E; }
+            html[data-theme="dark"] #main-nav .nav-link, html[data-theme="dark"] #main-nav .nav-sub { color: #B3A698 !important; }
+            html[data-theme="dark"] #main-nav .nav-link:hover, html[data-theme="dark"] #main-nav .nav-sub:hover { color: #D87C2E !important; }
+            /* a short cross-fade while the theme switches */
+            html.theme-switching, html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease !important; }
+        </style>
         <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::styles(); ?>
 
     </head>

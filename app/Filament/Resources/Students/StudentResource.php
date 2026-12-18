@@ -158,9 +158,10 @@ class StudentResource extends Resource
     public static function messageFields(): array
     {
         return [
-            TextInput::make('subject')->required()->maxLength(200),
+            TextInput::make('subject')->required()->maxLength(200)
+                ->helperText('Each user receives it as: "Hello, {their name}", then this subject in bold, then the message.'),
             Textarea::make('body')->label('Message')->required()->rows(8)->maxLength(10000)
-                ->helperText('Plain text. Line breaks are kept. It appears in the user\'s dashboard under Messages.'),
+                ->helperText('Plain text. Line breaks are kept. No need to write a greeting: "Hello, {name}" is added for each user. It appears in their chat and under Messages on their dashboard.'),
             Toggle::make('email')->label('Also send it by email')->default(true)
                 ->helperText('Emails are sent in the background, one per user.'),
         ];

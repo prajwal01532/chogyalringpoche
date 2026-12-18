@@ -16,11 +16,38 @@ class StudentMessage extends Model
 
     protected $casts = [
         'emailed' => 'boolean',
+        'admin_deleted_at' => 'datetime',
     ];
+
+    /**
+     * Admin "delete": hides the message from the admin list only. Users keep it in their
+     * inbox and chat, and it can be restored from the "Deleted" filter.
+     */
+    public function deleteForAdmin(): void
+    {
+        $this->forceFill(['admin_deleted_at' => now()])->save();
+    }
+
+    public function restoreForAdmin(): void
+    {
+        $this->forceFill(['admin_deleted_at' => null])->save();
+    }
 
     public function sender(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /** "Hello, Asha" — how every copy of the message starts (chat, inbox page, email). */
+    public static function greeting(Student $student): string
+    {
+        return 'Hello, ' . $student->display_name;
+    }
+
+    /** The full text one user receives: greeting, then the subject, then the message. */
+    public function personalisedFor(Student $student): string
+    {
+        return trim(self::greeting($student) . "\n\n" . $this->subject . "\n\n" . $this->body);
     }
 
     public function recipients(): BelongsToMany
@@ -50,18 +77,19 @@ class StudentMessage extends Model
             ]);
             $message->recipients()->attach($students->pluck('id')->all());
 
-            // It also appears in each user's chat with Rinpoche
+            // It also appears in each user's chat with Rinpoche, addressed to them by name:
+            // "Hello, Asha" → subject (bold) → message
             $now = now();
-            foreach ($students->pluck('id')->chunk(500) as $ids) {
-                ChatMessage::insert($ids->map(fn ($id) => [
-                    'student_id' => $id,
+            foreach ($students->chunk(500) as $chunk) {
+                ChatMessage::insert($chunk->map(fn (Student $student) => [
+                    'student_id' => $student->id,
                     'from_admin' => true,
                     'user_id' => $sender?->id,
                     'student_message_id' => $message->id,
-                    'body' => trim($subject . "\n\n" . $body),
+                    'body' => $message->personalisedFor($student),
                     'created_at' => $now,
                     'updated_at' => $now,
-                ])->all());
+                ])->values()->all());
             }
 
             return $message;

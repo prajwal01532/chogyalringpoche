@@ -1,12 +1,12 @@
-<nav id="main-nav" class="sticky top-0 left-0 right-0 z-50 transition-shadow duration-300" style="background: #F8F2EA; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+<nav id="main-nav" class="sticky top-0 left-0 right-0 z-50 transition-shadow duration-300">
 <script>
 (function(){
     var nav = document.getElementById('main-nav');
     if (!nav) { document.addEventListener('DOMContentLoaded', function(){ nav = document.getElementById('main-nav'); if(nav) init(); }); } else { init(); }
     function init(){
         window.addEventListener('scroll', function(){
-            if(window.scrollY > 8){ nav.style.boxShadow = '0 2px 20px rgba(44,37,32,0.08)'; }
-            else { nav.style.boxShadow = 'none'; }
+            // A class, not an inline style: inline changes would undo the dark theme's header colours
+            nav.classList.toggle('is-scrolled', window.scrollY > 8);
         }, { passive: true });
     }
 })();
@@ -22,7 +22,7 @@
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $navItems; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($item['children'])): ?>
                     <div class="relative group py-2">
-                        <button class="flex items-center gap-1 font-inter font-medium uppercase transition-colors duration-300 cursor-pointer" style="font-size: 16px; font-weight: 500; line-height: 100%; letter-spacing: 1%; color: rgba(12, 12, 12, 0.9); border: none; background: transparent; padding: 0; outline: none;" onmouseover="this.style.color='#D87C2E'" onmouseout="this.style.color='rgba(15, 15, 15, 0.9)'">
+                        <button class="nav-link flex items-center gap-1 font-inter font-medium uppercase cursor-pointer" style="font-size: 16px; font-weight: 500; line-height: 100%; letter-spacing: 1%; border: none; background: transparent; padding: 0; outline: none;">
                             <?php echo e($item['label']); ?>
 
                             <svg class="w-4 h-4 transition-transform duration-300 group-hover:rotate-180 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -31,7 +31,7 @@
                         <div class="absolute left-1/2 -translate-x-1/2 mt-3 w-64 rounded-xl shadow-xl bg-[#F8F2EA] border border-primary-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 py-2">
                             <div class="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 bg-[#F8F2EA] border-t border-l border-primary-100"></div>
                             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $item['children']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $child): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
-                                <a href="<?php echo e($child['url']); ?>" class="block px-6 py-3 font-inter text-xs font-semibold tracking-wider text-[#2C2520] hover:text-[#D87C2E] hover:bg-[#FFFBF7] transition-all duration-200 uppercase text-decoration-none">
+                                <a href="<?php echo e($child['url']); ?>" class="nav-sub block px-6 py-3 font-inter text-xs font-semibold tracking-wider text-[#2C2520] hover:text-[#D87C2E] hover:bg-[#FFFBF7] transition-all duration-200 uppercase text-decoration-none">
                                     <?php echo e($child['label']); ?>
 
                                 </a>
@@ -39,7 +39,7 @@
                         </div>
                     </div>
                 <?php else: ?>
-                    <a href="<?php echo e($item['url']); ?>" style="font-family: 'Inter', sans-serif; color: black; font-style: medium; font-size: 16px; font-weight: 500; line-height: 100%; letter-spacing: 1%; color: rgba(12, 12, 12, 0.9); text-decoration: none; text-transform: uppercase; transition: color 0.3s;" onmouseover="this.style.color='#D87C2E'" onmouseout="this.style.color='rgba(15, 15, 15, 0.9)'">
+                    <a href="<?php echo e($item['url']); ?>" class="nav-link" style="font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 500; line-height: 100%; letter-spacing: 1%; text-decoration: none; text-transform: uppercase;">
                         <?php echo e($item['label']); ?>
 
                     </a>
@@ -80,6 +80,7 @@ unset($__params);
 unset($__componentSlots);
 unset($__split);
 ?>
+    <?php echo $__env->make('partials.theme-toggle', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
     <!-- Account: round icon, menu on hover (or keyboard focus) -->
     <div class="nav-account">
@@ -126,10 +127,14 @@ unset($__split);
         .nav-account-who { padding: 12px 20px 10px; border-bottom: 1px solid rgba(216,124,46,0.15); margin-bottom: 4px; font-family: 'Inter', sans-serif; }
         .nav-account-who strong { display: block; font-size: 14px; font-weight: 600; color: #2C2520; }
         .nav-account-who span { display: block; font-size: 12px; color: #8A7860; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
+        /* Header background + the shadow it gets once the page scrolls (same in light and dark) */
+        #main-nav { background: #F8F2EA; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        #main-nav.is-scrolled { box-shadow: 0 2px 20px rgba(44,37,32,0.08); }
     </style>
 </div>
-        <!-- Mobile Menu Button -->
-        <div class="md:hidden flex items-center">
+        <!-- Mobile: theme switch + menu button -->
+        <div class="md:hidden flex items-center gap-3">
+            <?php echo $__env->make('partials.theme-toggle', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
             <button wire:click="toggleMobileMenu" class="text-[#2C2520] hover:text-[#D87C2E] focus:outline-none">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isMobileMenuOpen): ?>
@@ -148,13 +153,13 @@ unset($__split);
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $navItems; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($item['children'])): ?>
                     <div x-data="{ open: false }" class="flex flex-col gap-2">
-                        <button @click="open = !open" class="flex items-center justify-between w-full font-inter text-sm font-semibold tracking-wider text-[#2C2520] uppercase text-left py-1" style="background: none; border: none; outline: none; padding: 0; cursor: pointer;">
+                        <button @click="open = !open" class="nav-sub flex items-center justify-between w-full font-inter text-sm font-semibold tracking-wider text-[#2C2520] uppercase text-left py-1" style="background: none; border: none; outline: none; padding: 0; cursor: pointer;">
                             <span><?php echo e($item['label']); ?></span>
                             <svg class="w-4 h-4 transform transition-transform duration-200" :class="{'rotate-180': open}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                         </button>
                         <div x-show="open" x-transition class="pl-4 flex flex-col gap-3 border-l border-[rgba(216,124,46,0.15)] mt-1 pb-2">
                             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $item['children']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $child): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
-                                <a href="<?php echo e($child['url']); ?>" wire:click="closeMobileMenu" class="font-inter text-xs font-semibold tracking-wider text-[#5B524A] hover:text-[#D87C2E] uppercase text-decoration-none py-1">
+                                <a href="<?php echo e($child['url']); ?>" wire:click="closeMobileMenu" class="nav-sub font-inter text-xs font-semibold tracking-wider text-[#5B524A] hover:text-[#D87C2E] uppercase text-decoration-none py-1">
                                     <?php echo e($child['label']); ?>
 
                                 </a>
@@ -162,7 +167,7 @@ unset($__split);
                         </div>
                     </div>
                 <?php else: ?>
-                    <a href="<?php echo e($item['url']); ?>" wire:click="closeMobileMenu" style="font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; color: #2C2520; text-transform: uppercase; text-decoration: none;">
+                    <a href="<?php echo e($item['url']); ?>" wire:click="closeMobileMenu" class="nav-sub" style="font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; color: #2C2520; text-transform: uppercase; text-decoration: none;">
                         <?php echo e($item['label']); ?>
 
                     </a>

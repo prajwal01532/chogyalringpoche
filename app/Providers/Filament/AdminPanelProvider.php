@@ -44,6 +44,7 @@ class AdminPanelProvider extends PanelProvider
             ->widgets([
                 AccountWidget::class,
             ])
+            ->renderHook(PanelsRenderHook::HEAD_START, fn () => new \Illuminate\Support\HtmlString(\App\Support\BrowserTimezone::SCRIPT))
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn () => Blade::render('

@@ -19,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Admin panel dates and times in the admin's own time zone (stored as UTC)
+        \Filament\Support\Facades\FilamentTimezone::set(fn () => \App\Support\BrowserTimezone::get());
+
         // Filament's table and pagination views call Number::format(), which needs
         // the PHP "intl" extension. Local XAMPP PHP lacks it, so use copies of those
         // views that use number_format(). Not active where intl is installed.

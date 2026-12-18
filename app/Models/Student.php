@@ -52,6 +52,12 @@ class Student extends Authenticatable
         return $this->hasMany(ChatMessage::class)->orderBy('id');
     }
 
+    /** The chat as the user sees it: without the messages they removed for themselves. */
+    public function visibleChatMessages(): HasMany
+    {
+        return $this->chatMessages()->visibleToStudent();
+    }
+
     public function lessonCompletions(): HasMany
     {
         return $this->hasMany(LessonCompletion::class);

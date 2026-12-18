@@ -47,88 +47,64 @@
             @endforeach
         </div>
 
-        <!-- Featured Course -->
-        @if($featured)
-            <div class="mb-6 md:mb-16">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-12 items-center bg-[#FAF8F5] rounded-2xl border border-[rgba(44,37,32,0.06)] p-3.5 md:p-8">
-                    <div class="lg:col-span-7">
-                        <a href="{{ route('courses.detail', $featured->slug) }}" class="block overflow-hidden rounded-xl aspect-[16/10] bg-[#2C2520] group shadow-sm">
-                            <img src="{{ $featured->image_url }}" alt="{{ $featured->title }}" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700 opacity-90" />
+        <!-- Course Cards -->
+        @if($courses->count() > 0)
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8">
+                @foreach($courses as $course)
+                    @php
+                        $state = $cardState($course);
+                        $lessonCount = (int) ($course->lesson_rows ?: $course->lessons_count);
+                    @endphp
+                    <article wire:key="course-{{ $course->id }}" class="group bg-white rounded-2xl border border-[rgba(44,37,32,0.08)] overflow-hidden flex flex-col hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300">
+                        <!-- Image -->
+                        <a href="{{ route('courses.detail', $course->slug) }}" class="relative block overflow-hidden aspect-[16/10] bg-[#2C2520]">
+                            @if($course->image_url)
+                                <img src="{{ $course->image_url }}" alt="{{ $course->title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90" />
+                            @endif
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 text-[10px] font-bold tracking-wider uppercase text-[#C36720]">{{ $course->category }}</span>
+                            @if(!$course->isReleased())
+                                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#2C2520]/85 text-[10px] font-bold tracking-wider uppercase text-white">{{ __('site.courses_page.opens_on', ['date' => $course->release_label]) }}</span>
+                            @elseif($state === 'owned')
+                                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#2E7D32] text-[10px] font-bold tracking-wider uppercase text-white">{{ __('site.courses_page.enrolled_badge') }}</span>
+                            @endif
                         </a>
-                    </div>
-                    <div class="lg:col-span-5 flex flex-col justify-between h-full py-1">
-                        <div>
-                            <div class="flex items-center gap-2.5 text-[11px] font-semibold tracking-wider text-[#D87C2E] uppercase mb-2 md:mb-4">
-                                <span>{{ $featured->category }}</span>
-                                <span class="w-1.5 h-1.5 rounded-full bg-[rgba(216,124,46,0.3)]"></span>
-                                <span class="text-[#8A7860]">{{ $featured->isReleased() ? __('site.courses_page.self_paced') : __('site.courses_page.coming_soon') }}</span>
-                            </div>
-                            <h2 class="font-['Cormorant_Garamond'] text-xl md:text-4xl leading-tight text-[#2C2520] font-medium hover:text-[#D87C2E] transition-colors mb-2 md:mb-4">
-                                <a href="{{ route('courses.detail', $featured->slug) }}">{{ $featured->title }}</a>
-                            </h2>
-                            <p class="text-xs sm:text-sm text-[#6B5F56] leading-relaxed mb-3 md:mb-6">
-                                {{ $featured->excerpt }}
-                            </p>
-                        </div>
-                        @if($featured->catalogue_meta || $featured->workbook_label)
-                            <p class="text-xs text-[#6B5F56] mb-3 md:mb-5">
-                                {{ $featured->catalogue_meta ?: __('site.courses_page.self_paced') }}@if($featured->workbook_label) <span class="text-[#8A7860]">+ {{ $featured->workbook_label }}</span>@endif
-                            </p>
-                        @endif
-                        <div class="flex items-center justify-between border-t border-[rgba(44,37,32,0.08)] pt-2.5 md:pt-5" style="gap: 12px;">
-                            <p class="font-['Cormorant_Garamond'] text-2xl md:text-3xl font-medium text-[#2C2520]">{{ $featured->price_label }}</p>
-                            @include('courses.partials.card-action', ['course' => $featured, 'state' => $cardState($featured)])
-                        </div>
-                    </div>
-                </div>
-            </div>
-        @endif
 
-        <!-- Course Grid -->
-        @if($gridCourses->count() > 0)
-            <div>
-                <span class="block text-[10px] sm:text-[11px] font-bold tracking-[0.2em] text-[#D87C2E] uppercase mb-3 md:mb-8">{{ __('site.courses_page.more_courses') }}</span>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8">
-                    @foreach($gridCourses as $course)
-                        <article class="bg-white rounded-2xl border border-[rgba(44,37,32,0.06)] overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow">
-                            <div>
-                                @if($course->image_path)
-                                    <a href="{{ route('courses.detail', $course->slug) }}" class="block overflow-hidden aspect-[16/10] bg-[#2C2520] group">
-                                        <img src="{{ $course->image_url }}" alt="{{ $course->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90" />
-                                    </a>
+                        <!-- Details -->
+                        <div class="p-4 md:p-6 flex-1 flex flex-col">
+                            <h3 class="font-['Cormorant_Garamond'] text-xl sm:text-2xl leading-snug text-[#2C2520] group-hover:text-[#D87C2E] transition-colors mb-2">
+                                <a href="{{ route('courses.detail', $course->slug) }}">{{ $course->title }}</a>
+                            </h3>
+                            <p class="text-xs sm:text-[13px] text-[#6B5F56] leading-relaxed line-clamp-3 mb-4">{{ $course->excerpt }}</p>
+
+                            <ul class="flex flex-wrap gap-1.5 mb-4 mt-auto text-[11px] text-[#5B524A]">
+                                @if($lessonCount > 0)
+                                    <li class="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[rgba(44,37,32,0.06)]">{{ trans_choice('site.courses_page.lessons_count', $lessonCount, ['count' => $lessonCount]) }}</li>
                                 @endif
-                                <div class="p-3.5 md:p-6">
-                                    <div class="flex items-center gap-2 text-[10px] sm:text-[11px] font-semibold tracking-wider text-[#D87C2E] uppercase mb-1.5 md:mb-3">
-                                        <span>{{ $course->category }}</span>
-                                        <span class="w-1 h-1 rounded-full bg-[rgba(216,124,46,0.3)]"></span>
-                                        @if($course->isReleased())
-                                            <span class="text-[#8A7860]">{{ __('site.courses_page.self_paced') }}</span>
-                                        @else
-                                            <span class="text-[#C36720]">{{ __('site.courses_page.coming_soon') }}</span>
-                                        @endif
-                                    </div>
-                                    <h3 class="font-['Cormorant_Garamond'] text-lg sm:text-2xl leading-snug text-[#2C2520] hover:text-[#D87C2E] transition-colors mb-1.5 md:mb-3">
-                                        <a href="{{ route('courses.detail', $course->slug) }}">{{ $course->title }}</a>
-                                    </h3>
-                                    <p class="text-xs text-[#6B5F56] leading-relaxed line-clamp-3">
-                                        {{ $course->excerpt }}
-                                    </p>
-                                    @if($course->catalogue_meta || $course->workbook_label)
-                                        <p class="text-[11px] text-[#6B5F56] mt-2 md:mt-3">
-                                            {{ $course->catalogue_meta ?: __('site.courses_page.self_paced') }}@if($course->workbook_label) <span class="text-[#8A7860]">+ {{ $course->workbook_label }}</span>@endif
-                                        </p>
-                                    @endif
-                                </div>
-                            </div>
-                            <div class="px-3.5 pb-3.5 pt-2.5 md:px-6 md:pb-6 md:pt-4 border-t border-[rgba(44,37,32,0.06)] flex items-center justify-between" style="gap: 12px;">
-                                <span class="font-['Cormorant_Garamond'] text-2xl font-medium text-[#2C2520]">{{ $course->price_label }}</span>
-                                @include('courses.partials.card-action', ['course' => $course, 'state' => $cardState($course)])
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
+                                @if($course->duration)
+                                    <li class="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[rgba(44,37,32,0.06)]">{{ $course->duration }}</li>
+                                @endif
+                                @if($course->level)
+                                    <li class="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[rgba(44,37,32,0.06)]">{{ $course->level_label }}</li>
+                                @endif
+                                @if($course->language)
+                                    <li class="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[rgba(44,37,32,0.06)]">{{ $course->language_label }}</li>
+                                @endif
+                                <li class="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[rgba(44,37,32,0.06)]">{{ $course->access_label }}</li>
+                                @if($course->workbook_label)
+                                    <li class="px-2.5 py-1 rounded-full bg-[rgba(216,124,46,0.08)] border border-[rgba(216,124,46,0.2)] text-[#C36720]">+ {{ $course->workbook_label }}</li>
+                                @endif
+                            </ul>
+                        </div>
+
+                        <!-- Price + button -->
+                        <div class="px-4 pb-4 pt-3 md:px-6 md:pb-6 md:pt-4 border-t border-[rgba(44,37,32,0.06)] flex items-center justify-between" style="gap: 12px;">
+                            <span class="font-['Cormorant_Garamond'] text-2xl md:text-3xl font-medium text-[#2C2520]">{{ $course->price_label }}</span>
+                            @include('courses.partials.card-action', ['course' => $course, 'state' => $state])
+                        </div>
+                    </article>
+                @endforeach
             </div>
-        @elseif(!$featured)
+        @else
             <div class="text-center py-12 sm:py-20 bg-[#FAF8F5] rounded-2xl border border-dashed border-[rgba(44,37,32,0.12)]">
                 <h3 class="font-['Cormorant_Garamond'] text-2xl text-[#2C2520] mb-2">{{ __('site.courses_page.empty_title') }}</h3>
                 <p class="text-sm text-[#6B5F56]">{{ __('site.courses_page.empty_desc') }}</p>

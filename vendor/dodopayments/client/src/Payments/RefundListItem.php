@@ -1,0 +1,361 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Dodopayments\Payments;
+
+use Dodopayments\Core\Attributes\Optional;
+use Dodopayments\Core\Attributes\Required;
+use Dodopayments\Core\Concerns\SdkModel;
+use Dodopayments\Core\Contracts\BaseModel;
+use Dodopayments\Misc\Currency;
+use Dodopayments\Refunds\RefundNetworkReferenceType;
+use Dodopayments\Refunds\RefundStatus;
+
+/**
+ * @phpstan-type RefundListItemShape = array{
+ *   businessID: string,
+ *   createdAt: \DateTimeInterface,
+ *   isPartial: bool,
+ *   isRefundedByEthoca: bool,
+ *   paymentID: string,
+ *   refundID: string,
+ *   status: RefundStatus|value-of<RefundStatus>,
+ *   amount?: int|null,
+ *   currency?: null|Currency|value-of<Currency>,
+ *   networkReference?: string|null,
+ *   networkReferenceType?: null|RefundNetworkReferenceType|value-of<RefundNetworkReferenceType>,
+ *   networkReferenceUpdatedAt?: \DateTimeInterface|null,
+ *   reason?: string|null,
+ * }
+ */
+final class RefundListItem implements BaseModel
+{
+    /** @use SdkModel<RefundListItemShape> */
+    use SdkModel;
+
+    /**
+     * The unique identifier of the business issuing the refund.
+     */
+    #[Required('business_id')]
+    public string $businessID;
+
+    /**
+     * The timestamp of when the refund was created in UTC.
+     */
+    #[Required('created_at')]
+    public \DateTimeInterface $createdAt;
+
+    /**
+     * If true the refund is a partial refund.
+     */
+    #[Required('is_partial')]
+    public bool $isPartial;
+
+    /**
+     * True when Dodo Payments made this refund automatically because of an Ethoca alert on
+     * the payment. An Ethoca alert refund is always a full refund.
+     */
+    #[Required('is_refunded_by_ethoca')]
+    public bool $isRefundedByEthoca;
+
+    /**
+     * The unique identifier of the payment associated with the refund.
+     */
+    #[Required('payment_id')]
+    public string $paymentID;
+
+    /**
+     * The unique identifier of the refund.
+     */
+    #[Required('refund_id')]
+    public string $refundID;
+
+    /**
+     * The current status of the refund.
+     *
+     * @var value-of<RefundStatus> $status
+     */
+    #[Required(enum: RefundStatus::class)]
+    public string $status;
+
+    /**
+     * The refunded amount.
+     */
+    #[Optional(nullable: true)]
+    public ?int $amount;
+
+    /**
+     * The currency of the refund, represented as an ISO 4217 currency code.
+     *
+     * @var value-of<Currency>|null $currency
+     */
+    #[Optional(enum: Currency::class, nullable: true)]
+    public ?string $currency;
+
+    /**
+     * The reference number that the card network or the bank gives to the refund. The customer
+     * can give this number to their bank to trace the refund. It is null until the reference is
+     * available.
+     */
+    #[Optional('network_reference', nullable: true)]
+    public ?string $networkReference;
+
+    /**
+     * The kind of `network_reference`: ARN, STAN or RRN.
+     *
+     * @var value-of<RefundNetworkReferenceType>|null $networkReferenceType
+     */
+    #[Optional(
+        'network_reference_type',
+        enum: RefundNetworkReferenceType::class,
+        nullable: true,
+    )]
+    public ?string $networkReferenceType;
+
+    /**
+     * The time in UTC when `network_reference` became available. It is null when the
+     * reference is not available, or when it became available before this field existed.
+     */
+    #[Optional('network_reference_updated_at', nullable: true)]
+    public ?\DateTimeInterface $networkReferenceUpdatedAt;
+
+    /**
+     * The reason provided for the refund, if any. Optional.
+     */
+    #[Optional(nullable: true)]
+    public ?string $reason;
+
+    /**
+     * `new RefundListItem()` is missing required properties by the API.
+     *
+     * To enforce required parameters use
+     * ```
+     * RefundListItem::with(
+     *   businessID: ...,
+     *   createdAt: ...,
+     *   isPartial: ...,
+     *   isRefundedByEthoca: ...,
+     *   paymentID: ...,
+     *   refundID: ...,
+     *   status: ...,
+     * )
+     * ```
+     *
+     * Otherwise ensure the following setters are called
+     *
+     * ```
+     * (new RefundListItem)
+     *   ->withBusinessID(...)
+     *   ->withCreatedAt(...)
+     *   ->withIsPartial(...)
+     *   ->withIsRefundedByEthoca(...)
+     *   ->withPaymentID(...)
+     *   ->withRefundID(...)
+     *   ->withStatus(...)
+     * ```
+     */
+    public function __construct()
+    {
+        $this->initialize();
+    }
+
+    /**
+     * Construct an instance from the required parameters.
+     *
+     * You must use named parameters to construct any parameters with a default value.
+     *
+     * @param RefundStatus|value-of<RefundStatus> $status
+     * @param Currency|value-of<Currency>|null $currency
+     * @param RefundNetworkReferenceType|value-of<RefundNetworkReferenceType>|null $networkReferenceType
+     */
+    public static function with(
+        string $businessID,
+        \DateTimeInterface $createdAt,
+        bool $isPartial,
+        bool $isRefundedByEthoca,
+        string $paymentID,
+        string $refundID,
+        RefundStatus|string $status,
+        ?int $amount = null,
+        Currency|string|null $currency = null,
+        ?string $networkReference = null,
+        RefundNetworkReferenceType|string|null $networkReferenceType = null,
+        ?\DateTimeInterface $networkReferenceUpdatedAt = null,
+        ?string $reason = null,
+    ): self {
+        $self = new self;
+
+        $self['businessID'] = $businessID;
+        $self['createdAt'] = $createdAt;
+        $self['isPartial'] = $isPartial;
+        $self['isRefundedByEthoca'] = $isRefundedByEthoca;
+        $self['paymentID'] = $paymentID;
+        $self['refundID'] = $refundID;
+        $self['status'] = $status;
+
+        null !== $amount && $self['amount'] = $amount;
+        null !== $currency && $self['currency'] = $currency;
+        null !== $networkReference && $self['networkReference'] = $networkReference;
+        null !== $networkReferenceType && $self['networkReferenceType'] = $networkReferenceType;
+        null !== $networkReferenceUpdatedAt && $self['networkReferenceUpdatedAt'] = $networkReferenceUpdatedAt;
+        null !== $reason && $self['reason'] = $reason;
+
+        return $self;
+    }
+
+    /**
+     * The unique identifier of the business issuing the refund.
+     */
+    public function withBusinessID(string $businessID): self
+    {
+        $self = clone $this;
+        $self['businessID'] = $businessID;
+
+        return $self;
+    }
+
+    /**
+     * The timestamp of when the refund was created in UTC.
+     */
+    public function withCreatedAt(\DateTimeInterface $createdAt): self
+    {
+        $self = clone $this;
+        $self['createdAt'] = $createdAt;
+
+        return $self;
+    }
+
+    /**
+     * If true the refund is a partial refund.
+     */
+    public function withIsPartial(bool $isPartial): self
+    {
+        $self = clone $this;
+        $self['isPartial'] = $isPartial;
+
+        return $self;
+    }
+
+    /**
+     * True when Dodo Payments made this refund automatically because of an Ethoca alert on
+     * the payment. An Ethoca alert refund is always a full refund.
+     */
+    public function withIsRefundedByEthoca(bool $isRefundedByEthoca): self
+    {
+        $self = clone $this;
+        $self['isRefundedByEthoca'] = $isRefundedByEthoca;
+
+        return $self;
+    }
+
+    /**
+     * The unique identifier of the payment associated with the refund.
+     */
+    public function withPaymentID(string $paymentID): self
+    {
+        $self = clone $this;
+        $self['paymentID'] = $paymentID;
+
+        return $self;
+    }
+
+    /**
+     * The unique identifier of the refund.
+     */
+    public function withRefundID(string $refundID): self
+    {
+        $self = clone $this;
+        $self['refundID'] = $refundID;
+
+        return $self;
+    }
+
+    /**
+     * The current status of the refund.
+     *
+     * @param RefundStatus|value-of<RefundStatus> $status
+     */
+    public function withStatus(RefundStatus|string $status): self
+    {
+        $self = clone $this;
+        $self['status'] = $status;
+
+        return $self;
+    }
+
+    /**
+     * The refunded amount.
+     */
+    public function withAmount(?int $amount): self
+    {
+        $self = clone $this;
+        $self['amount'] = $amount;
+
+        return $self;
+    }
+
+    /**
+     * The currency of the refund, represented as an ISO 4217 currency code.
+     *
+     * @param Currency|value-of<Currency>|null $currency
+     */
+    public function withCurrency(Currency|string|null $currency): self
+    {
+        $self = clone $this;
+        $self['currency'] = $currency;
+
+        return $self;
+    }
+
+    /**
+     * The reference number that the card network or the bank gives to the refund. The customer
+     * can give this number to their bank to trace the refund. It is null until the reference is
+     * available.
+     */
+    public function withNetworkReference(?string $networkReference): self
+    {
+        $self = clone $this;
+        $self['networkReference'] = $networkReference;
+
+        return $self;
+    }
+
+    /**
+     * The kind of `network_reference`: ARN, STAN or RRN.
+     *
+     * @param RefundNetworkReferenceType|value-of<RefundNetworkReferenceType>|null $networkReferenceType
+     */
+    public function withNetworkReferenceType(
+        RefundNetworkReferenceType|string|null $networkReferenceType
+    ): self {
+        $self = clone $this;
+        $self['networkReferenceType'] = $networkReferenceType;
+
+        return $self;
+    }
+
+    /**
+     * The time in UTC when `network_reference` became available. It is null when the
+     * reference is not available, or when it became available before this field existed.
+     */
+    public function withNetworkReferenceUpdatedAt(
+        ?\DateTimeInterface $networkReferenceUpdatedAt
+    ): self {
+        $self = clone $this;
+        $self['networkReferenceUpdatedAt'] = $networkReferenceUpdatedAt;
+
+        return $self;
+    }
+
+    /**
+     * The reason provided for the refund, if any. Optional.
+     */
+    public function withReason(?string $reason): self
+    {
+        $self = clone $this;
+        $self['reason'] = $reason;
+
+        return $self;
+    }
+}

@@ -392,6 +392,16 @@ Route::prefix('my-courses')->middleware('auth:student')->controller(\App\Http\Co
     Route::post('/avatar/remove', 'removeAvatar')->name('student.avatar.remove');
 });
 
+// A file sent in a user's chat, opened from the admin Chats page (admins only)
+Route::get('admin/chat-files/{message}', function (int $message) {
+    $user = auth()->user();
+    abort_unless($user && $user->canAccessPanel(\Filament\Facades\Filament::getPanel('admin')), 403);
+    $msg = \App\Models\ChatMessage::findOrFail($message);
+    abort_unless($msg->hasAttachment(), 404);
+
+    return \App\Http\Controllers\StudentChatController::serveAttachment($msg);
+})->middleware(['auth', 'throttle:240,1,chat-file-admin'])->whereNumber('message')->name('admin.chat.file');
+
 // The user's chat with Chogyal Rinpoche (chat box on the dashboard; admins answer in the admin panel)
 Route::prefix('my-courses/chat')->middleware('auth:student')->controller(\App\Http\Controllers\StudentChatController::class)->group(function () {
     // Own rate-limit counters (3rd argument), so fast chat polling never uses up the sign-in limits
@@ -399,6 +409,10 @@ Route::prefix('my-courses/chat')->middleware('auth:student')->controller(\App\Ht
     Route::post('/', 'store')->middleware('throttle:20,1,chat-send')->name('student.chat.store');
     Route::post('/typing', 'typing')->middleware('throttle:60,1,chat-typing')->name('student.chat.typing');
     Route::post('/read', 'markRead')->middleware('throttle:60,1,chat-read')->name('student.chat.read');
+    Route::post('/{message}/react', 'react')->whereNumber('message')->middleware('throttle:60,1,chat-act')->name('student.chat.react');
+    Route::post('/{message}/remove', 'remove')->whereNumber('message')->middleware('throttle:60,1,chat-act')->name('student.chat.remove');
+    Route::get('/{message}/file', 'file')->whereNumber('message')->middleware('throttle:120,1,chat-file')->name('student.chat.file');
+    Route::post('/{message}/unsend', 'unsend')->whereNumber('message')->middleware('throttle:60,1,chat-act')->name('student.chat.unsend');
 });
 
 Route::prefix('my-courses')->controller(\App\Http\Controllers\StudentLoginController::class)->group(function () {

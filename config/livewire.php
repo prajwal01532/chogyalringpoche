@@ -130,7 +130,7 @@ return [
 
     'temporary_file_upload' => [
         'disk' => 'public',
-        'rules' => null,
+        'rules' => ['required', 'file', 'max:25600'], // 25 MB: chat files (ChatMessage::ATTACHMENT_MAX_KB) are the largest uploads
         'directory' => null,
         'middleware' => null,                                 // Example: 'throttle:5,1'            | Default: 'throttle:60,1'
         'preview_mimes' => [                                  // Supported file types for temporary pre-signed file URLs...

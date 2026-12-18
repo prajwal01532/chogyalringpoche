@@ -3,7 +3,6 @@
 namespace App\Livewire;
 
 use App\Models\Course;
-use App\Services\Dodo\DodoPayments;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -38,18 +37,8 @@ class Courses extends Component
             ->sortBy(fn (Course $c) => $c->isReleased() ? '0' : '1-' . $c->release_date->format('Ymd'))
             ->values();
 
-        // Featured course on top when not filtering; otherwise the first result
-        $featured = null;
-        if ($this->activeCategory === 'all' && empty($this->search)) {
-            $featured = Course::active()->released()->where('is_featured', true)->withCount('lessons as lesson_rows')->ordered()->first();
-        }
-        if (!$featured) {
-            $featured = $courses->first();
-        }
-
-        $gridCourses = $featured
-            ? $courses->filter(fn ($c) => $c->id !== $featured->id)
-            : $courses;
+        // Featured courses lead the grid
+        $courses = $courses->sortBy(fn (Course $c) => $c->is_featured && $c->isReleased() ? 0 : 1)->values();
 
         $categories = Course::active()
             ->select('category')
@@ -58,17 +47,11 @@ class Courses extends Component
             ->get();
 
         $student = Auth::guard('student')->user();
-        $dodoReady = DodoPayments::configured();
 
-        // One button per card: Continue (owned), Enroll Now (straight to Dodo checkout), Coming soon, or View
-        $cardState = fn (Course $c) => match (true) {
-            (bool) $student?->ownsCourse($c->id) => 'owned',
-            !$c->isReleased() => 'soon',
-            $dodoReady && DodoPayments::priceInMinorUnits($c) !== null && $c->lesson_rows > 0 => 'buy',
-            default => 'view',
-        };
+        // Cards only link inside: Continue (owned) or View Course. Enroll Now lives on the course page.
+        $cardState = fn (Course $c) => $student?->ownsCourse($c->id) ? 'owned' : 'view';
 
-        return view('livewire.courses', compact('featured', 'gridCourses', 'categories', 'cardState'))
+        return view('livewire.courses', compact('courses', 'categories', 'cardState'))
             ->layout('components.layouts.app', [
                 'title' => 'Courses - Chogyal Rinpoche',
                 'description' => __('site.courses_page.hero_desc'),

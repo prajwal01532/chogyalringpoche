@@ -140,10 +140,156 @@ class StudentChatTest extends TestCase
 
         $this->actingAs($student, 'student');
         $this->getJson(route('student.chat'))
-            ->assertJsonPath('messages.0.body', "New course\n\nShamatha opens soon.")
+            ->assertJsonPath('messages.0.body', "Hello, Pema\n\nNew course\n\nShamatha opens soon.")
+            ->assertJsonPath('messages.0.parts.subject', 'New course')
             ->assertJsonPath('unread', 1);
 
         $this->postJson(route('student.chat.read'))->assertOk();
         $this->assertNotNull($student->messages()->first()->pivot->read_at);
+    }
+
+    public function test_user_can_reply_react_and_unsend_but_only_in_their_own_chat(): void
+    {
+        $student = $this->student();
+        $other = $this->student('dawa@example.com');
+        $question = ChatMessage::create(['student_id' => $student->id, 'from_admin' => true, 'body' => 'How is your practice?']);
+        $foreign = ChatMessage::create(['student_id' => $other->id, 'from_admin' => true, 'body' => 'Private']);
+
+        $this->actingAs($student, 'student');
+        $reply = $this->postJson(route('student.chat.store'), ['body' => 'Going well', 'reply_to' => $question->id])
+            ->assertCreated()->assertJsonPath('message.reply.id', $question->id)->json('message');
+        $this->postJson(route('student.chat.store'), ['body' => 'x', 'reply_to' => $foreign->id])
+            ->assertCreated()->assertJsonPath('message.reply', null);
+
+        $this->postJson(route('student.chat.react', $question->id), ['emoji' => '🙏'])->assertOk()->assertJsonPath('message.reactions.mine', '🙏');
+        $this->postJson(route('student.chat.react', $question->id), ['emoji' => '🙏'])->assertOk()->assertJsonPath('message.reactions', null);
+        $this->postJson(route('student.chat.react', $question->id), ['emoji' => 'nope'])->assertUnprocessable();
+        $this->postJson(route('student.chat.react', $foreign->id), ['emoji' => '🙏'])->assertNotFound();
+
+        $this->postJson(route('student.chat.unsend', $question->id))->assertForbidden();
+        $this->postJson(route('student.chat.unsend', $reply['id']))->assertOk()
+            ->assertJsonPath('message.unsent', true)->assertJsonPath('message.body', '');
+        $this->getJson(route('student.chat'))->assertJsonPath('messages.1.unsent', true)->assertDontSee('Going well');
+    }
+
+    public function test_remove_for_you_hides_only_on_that_side_and_admins_still_see_what_users_removed(): void
+    {
+        $student = $this->student();
+        $fromUser = $student->chatMessages()->create(['body' => 'Please delete this later']);
+        $unsent = $student->chatMessages()->create(['body' => 'Oops wrong chat', 'unsent_at' => now()]);
+        $fromAdmin = ChatMessage::create(['student_id' => $student->id, 'from_admin' => true, 'body' => 'Welcome!']);
+
+        $this->actingAs($student, 'student');
+        $this->postJson(route('student.chat.remove', $fromUser->id))->assertOk();
+        $this->getJson(route('student.chat'))->assertJsonCount(2, 'messages')->assertDontSee('Please delete this later');
+
+        // The admins still see both the removed and the unsent message, labelled
+        $this->actingAs($this->admin());
+        $lw = Livewire::test(Chats::class)->call('select', $student->id)
+            ->assertSee('Please delete this later')->assertSee('removed this from their chat')
+            ->assertSee('Oops wrong chat')->assertSee('unsent this');
+
+        // Admin: react, reply, remove for you (user keeps it), unsend own message (user sees it as unsent)
+        $lw->call('react', $fromAdmin->id, '❤️')
+            ->call('startReply', $fromUser->id)->set('reply', 'Of course')->call('sendReply')->assertHasNoErrors()
+            ->call('unsend', $fromUser->id)   // not the admin's own message: ignored
+            ->call('unsend', $fromAdmin->id)
+            ->call('removeForMe', $unsent->id)
+            ->assertDontSee('Oops wrong chat');
+        $this->assertNull($fromUser->fresh()->unsent_at);
+        $this->assertSame($fromUser->id, ChatMessage::where('body', 'Of course')->value('reply_to_id'));
+
+        $this->actingAs($student, 'student');
+        $this->getJson(route('student.chat'))
+            ->assertJsonPath('messages.0.unsent', true)          // the unsent one the admin removed for themselves
+            ->assertJsonPath('messages.1.id', $fromAdmin->id)
+            ->assertJsonPath('messages.1.unsent', true)
+            ->assertJsonPath('messages.1.body', '')
+            ->assertDontSee('Welcome!');
+    }
+
+    public function test_users_and_admins_can_send_photos_and_documents_that_only_the_chat_can_open(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $student = $this->student();
+        $other = $this->student('dawa@example.com');
+
+        $this->actingAs($student, 'student');
+        $photo = $this->post(route('student.chat.store'), ['body' => 'My shrine', 'file' => \Illuminate\Http\UploadedFile::fake()->image('shrine.jpg', 600, 400)], ['Accept' => 'application/json'])
+            ->assertCreated()->assertJsonPath('message.file.kind', 'image')->assertJsonPath('message.body', 'My shrine')->json('message');
+        $pdf = $this->post(route('student.chat.store'), ['file' => \Illuminate\Http\UploadedFile::fake()->create('notes.pdf', 120, 'application/pdf')], ['Accept' => 'application/json'])
+            ->assertCreated()->assertJsonPath('message.file.name', 'notes.pdf')->json('message');
+        $this->post(route('student.chat.store'), ['file' => \Illuminate\Http\UploadedFile::fake()->create('x.html', 1, 'text/html')], ['Accept' => 'application/json'])->assertUnprocessable();
+        $this->post(route('student.chat.store'), ['file' => \Illuminate\Http\UploadedFile::fake()->create('big.pdf', 26000, 'application/pdf')], ['Accept' => 'application/json'])->assertUnprocessable();
+        $this->post(route('student.chat.store'), [], ['Accept' => 'application/json'])->assertUnprocessable();
+
+        $this->get($photo['file']['url'])->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->get($pdf['file']['url'])->assertOk();
+
+        // Another user cannot open it
+        $this->actingAs($other, 'student')->get(route('student.chat.file', $photo['id']))->assertNotFound();
+
+        // After unsending, the user can no longer open it, but the admins still can
+        $this->actingAs($student, 'student')->postJson(route('student.chat.unsend', $photo['id']))->assertOk()->assertJsonPath('message.file', null);
+        $this->get(route('student.chat.file', $photo['id']))->assertNotFound();
+        $this->actingAs($this->admin())->get(route('admin.chat.file', $photo['id']))->assertOk();
+
+        // The admin sends a photo and a document with a reply
+        Livewire::test(Chats::class)->call('select', $student->id)
+            ->assertSee(route('admin.chat.file', $pdf['id']))
+            ->set('uploads', [\Illuminate\Http\UploadedFile::fake()->image('teaching.png'), \Illuminate\Http\UploadedFile::fake()->create('text.docx', 50, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')])
+            ->set('reply', 'Read this: https://chogyalrinpoche.com/courses')
+            ->call('sendReply')->assertHasNoErrors()->assertSet('uploads', []);
+        $sent = ChatMessage::where('from_admin', true)->orderBy('id')->get();
+        $this->assertCount(2, $sent);
+        $this->assertSame(['image', 'file'], $sent->pluck('attachment_kind')->all());
+        $this->assertSame('Read this: https://chogyalrinpoche.com/courses', $sent[0]->body);
+
+        $this->actingAs($student, 'student')->getJson(route('student.chat'))
+            ->assertJsonPath('messages.2.file.kind', 'image')
+            ->assertJsonPath('messages.3.file.name', 'text.docx');
+        $this->get(route('student.chat.file', $sent[1]->id))->assertOk()->assertDownload('text.docx');
+    }
+
+    public function test_links_in_messages_are_clickable_and_nothing_else_becomes_html(): void
+    {
+        $html = (string) ChatMessage::linkify('Watch https://youtu.be/abc?x=1&y=2, or www.example.com. <script>alert(1)</script> javascript:alert(1)');
+
+        $this->assertStringContainsString('<a href="https://youtu.be/abc?x=1&amp;y=2" target="_blank" rel="noopener noreferrer nofollow" class="chat-link">', $html);
+        $this->assertStringContainsString('<a href="https://www.example.com"', $html);
+        $this->assertStringContainsString('&lt;script&gt;', $html);
+        $this->assertStringNotContainsString('href="javascript', $html);
+    }
+
+    public function test_voice_messages_and_audio_files_play_in_the_chat(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $student = $this->student();
+
+        $this->actingAs($student, 'student');
+        // A recorded voice message (Chrome records WebM, which is often detected as video/webm)
+        $voice = $this->post(route('student.chat.store'), [
+            'file' => \Illuminate\Http\UploadedFile::fake()->create('voice-message.webm', 30, 'video/webm'),
+            'voice' => '1', 'duration' => '7',
+        ], ['Accept' => 'application/json'])->assertCreated()
+            ->assertJsonPath('message.file.kind', 'voice')->assertJsonPath('message.file.duration', 7)->json('message');
+        $this->assertSame('audio/webm', ChatMessage::find($voice['id'])->attachment_mime);
+        $this->get($voice['file']['url'])->assertOk()->assertHeader('Content-Type', 'audio/webm');
+
+        // An mp3 file plays too (and is not a download)
+        $song = $this->post(route('student.chat.store'), ['file' => \Illuminate\Http\UploadedFile::fake()->create('chant.mp3', 40, 'audio/mpeg')], ['Accept' => 'application/json'])
+            ->assertCreated()->assertJsonPath('message.file.kind', 'audio')->json('message');
+        $this->assertStringStartsWith('inline', $this->get($song['file']['url'])->headers->get('Content-Disposition'));
+
+        // The admin records one back
+        $this->actingAs($this->admin());
+        Livewire::test(Chats::class)->call('select', $student->id)
+            ->assertSee('🎵 chant.mp3', false)->assertSee('chatVoicePlayer', false)
+            ->set('voiceNote', \Illuminate\Http\UploadedFile::fake()->create('voice-message.m4a', 20, 'audio/mp4'))
+            ->call('sendVoice', 4)->assertHasNoErrors();
+        $reply = ChatMessage::where('from_admin', true)->latest('id')->first();
+        $this->assertSame(['voice', 4, ''], [$reply->attachment_kind, $reply->attachment_duration, $reply->body]);
     }
 }

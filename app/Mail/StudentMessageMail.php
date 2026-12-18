@@ -29,6 +29,9 @@ class StudentMessageMail extends Mailable implements ShouldQueue
     {
         return new Content(view: 'emails.student-notice', with: [
             'heading' => $this->studentMessage->subject,
+            'hideHeading' => true, // the subject goes under the greeting instead
+            'greeting' => StudentMessage::greeting($this->student),
+            'title' => $this->studentMessage->subject,
             'body' => $this->studentMessage->body,
             'buttonUrl' => route('student.courses'),
             'buttonLabel' => 'Open my dashboard · 我的主页',

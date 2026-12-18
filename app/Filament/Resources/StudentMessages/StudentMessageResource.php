@@ -5,7 +5,10 @@ namespace App\Filament\Resources\StudentMessages;
 use App\Filament\Resources\StudentMessages\Pages\ManageStudentMessages;
 use App\Models\StudentMessage;
 use BackedEnum;
+use App\Filament\Resources\StudentMessages\Actions\AdminDeleteActions;
+use Filament\Actions\BulkActionGroup;
 use Filament\Actions\ViewAction;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
@@ -65,8 +68,29 @@ class StudentMessageResource extends Resource
                 TextColumn::make('sender.name')->label('Sent by')->placeholder('—'),
                 TextColumn::make('created_at')->label('Sent')->dateTime('M d, Y H:i')->sortable(),
             ])
+            ->filters([
+                // Deleted messages are hidden here only; users still have them.
+                TernaryFilter::make('admin_deleted')
+                    ->label('Deleted messages')
+                    ->placeholder('Hide deleted')
+                    ->trueLabel('Only deleted')
+                    ->falseLabel('Hide deleted')
+                    ->queries(
+                        true: fn (Builder $q) => $q->whereNotNull('admin_deleted_at'),
+                        false: fn (Builder $q) => $q->whereNull('admin_deleted_at'),
+                        blank: fn (Builder $q) => $q->whereNull('admin_deleted_at'),
+                    ),
+            ])
             ->recordActions([
                 ViewAction::make(),
+                AdminDeleteActions::delete(),
+                AdminDeleteActions::restore(),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    AdminDeleteActions::bulkDelete(),
+                    AdminDeleteActions::bulkRestore(),
+                ]),
             ]);
     }
 
