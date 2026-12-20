@@ -54,6 +54,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Address of the React frontend (frontend/). When set, emailed links, payment return pages and
+    // notifications open the React site instead of the Blade pages. The first one if several are listed.
+    'frontend_url' => rtrim(trim(explode(',', (string) env('FRONTEND_URL', ''))[0]), '/') ?: null,
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

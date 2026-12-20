@@ -51,7 +51,7 @@
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 <p style="margin: 0 0 8px; font-size: 13px; color: #8A7860;">
                     This link signs you in and works for a limited time. Later, you can always get a new one at
-                    <a href="<?php echo e(route('student.sign-in')); ?>" style="color: #C36720;"><?php echo e(route('student.sign-in')); ?></a>.
+                    <a href="<?php echo e($signInPage ?? route('student.sign-in')); ?>" style="color: #C36720;"><?php echo e($signInPage ?? route('student.sign-in')); ?></a>.
                     Please do not forward this email.
                 </p>
             </td>

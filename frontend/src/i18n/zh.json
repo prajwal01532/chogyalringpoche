@@ -1,0 +1,1109 @@
+{
+    "site": {
+        "nav": {
+            "about": "关于",
+            "teachings": "智慧",
+            "events": "活动",
+            "projects": "项目",
+            "help_bia": "支持BIA",
+            "donations": "捐款",
+            "corporate": "企业合作",
+            "media": "媒体",
+            "blogs": "博客",
+            "contact": "联系我们",
+            "theme_toggle": "切换浅色 \/ 深色模式",
+            "courses": "课程"
+        },
+        "strip": {
+            "teachings": "智慧",
+            "timeless": "永恒的智慧",
+            "events": "活动",
+            "join_events": "参加即将举行的活动",
+            "humanitarian": "人道主义工作",
+            "compassion_in_action": "以慈悲付诸行动",
+            "organizations": "组织",
+            "network": "影响力网络"
+        },
+        "guidance": {
+            "ways_of_practice": "修行之道",
+            "sidebar_quote": "智慧不仅仅是用来理解的，而是用来践行的。在日常小事中，每一天。",
+            "sidebar_author": "确吉仁波切"
+        },
+        "compassion": {
+            "discover": "探索此项目",
+            "learn_more": "了解更多",
+            "explore": "探索我们的影响"
+        },
+        "events": {
+            "all_activity": "所有活动",
+            "yoga": "瑜伽",
+            "retreat": "静修",
+            "seminar": "研讨会",
+            "view_more": "查看更多",
+            "view_details": "查看详情",
+            "no_events": "目前没有即将举行的活动。",
+            "location": "地点"
+        },
+        "newsletter": {
+            "heading": "保持联系",
+            "subheading": "与我们同行，无论您身在何处。",
+            "button_text": "加入旅程",
+            "email_placeholder": "输入您的电子邮件地址",
+            "disclaimer": "仅发送有价值的更新，无垃圾邮件。",
+            "youtube": "YouTube",
+            "instagram": "Instagram",
+            "facebook": "脸书",
+            "tiktok": "抖音"
+        },
+        "footer": {
+            "quick_links": "快速链接",
+            "follow_us": "关注我们",
+            "subscribe": "订阅电子报",
+            "rights": "版权所有。",
+            "explore": "探索",
+            "projects": "项目",
+            "follow": "关注",
+            "about": "关于我们",
+            "teachings": "智慧分享",
+            "events": "最新活动",
+            "projects_link": "精选项目",
+            "media": "媒体中心",
+            "contact": "联系我们",
+            "bia": "BIA 基金会",
+            "nba": "尼泊尔佛教协会",
+            "repa": "Repa 禅修中心",
+            "sertshang": "色仓之家",
+            "yushu": "玉树藏医学院",
+            "youtube": "Youtube",
+            "instagram": "Instagram",
+            "facebook": "Facebook",
+            "tiktok": "抖音",
+            "copyright": "© 2026 确吉仁波切。版权所有。"
+        },
+        "about": {
+            "page_title": "关于确吉仁波切",
+            "life_story": "生平故事",
+            "mission": "使命与愿景",
+            "teachings": "智慧",
+            "read_more": "阅读更多",
+            "name": "确吉仁波切",
+            "subtitle": "充满慈悲与智慧的一生",
+            "titles": "祖古 · 导师 · 人道主义者",
+            "birth_info": "1985年3月4日出生于尼泊尔，被认定为瑜伽士卡察贡钦（Gatsa Gomchen）的转世。",
+            "bio_p1": "确吉仁波切被认定为祖古（转世活佛），五岁时在印度锡金的隆德寺（Rumtek Monastery）出家修行。自幼便展现出深切的慈悲心、深邃的智慧，以及为利乐一切有情众生而奉献的非凡决心。",
+            "bio_p2": "在根本上师及多位大德的指导下，他开启了学习、禅修与服务的终生旅程，以清晰的见地和崇高的使命传承着古老的法脉。",
+            "bio_quote": "帮助他人——生命如此美好。",
+            "bio_quote_author": "确吉仁波切",
+            "monastic_heading": "寺院修行与教育",
+            "monastic_c1_title": "隆德寺",
+            "monastic_c1_desc": "五岁时进入寺院出家修行。",
+            "monastic_c2_title": "宗萨与师利提华卡佛学院",
+            "monastic_c2_desc": "完成了深奥的佛学哲学研究，并于2010年获得堪布学位。",
+            "monastic_c3_title": "禅修闭关",
+            "monastic_c3_desc": "在根本上师雷巴·祖清·塔钦（Repa Tsultrim Tharchin）的指导下，花了约三年时间在包括冈仁波齐峰在内的西藏偏远地区游历和禅修。",
+            "east_west_title": "融合东方与西方",
+            "east_west_desc": "确吉仁波切曾在苏黎世的荣格研究院学习分析心理学，并在哈佛大学学习社会心理学。他将现代科学框架与佛教的心灵训练相结合，以应对现代世界的种种挑战。",
+            "east_west_link": "探索他的智慧",
+            "humanitarian_heading": "人道主义工作",
+            "bia_title": "BIA基金会",
+            "bia_subtitle": "（行菩萨道）",
+            "bia_desc": "支持手工艺学院，为加德满都的残障人士赋能并创造可持续的生计。",
+            "orphanage_title": "色仓孤儿院",
+            "orphanage_desc": "与父亲共同创立，为贫困儿童提供住所、教育和关怀。",
+            "music_title": "葛伦堡音乐学院",
+            "music_desc": "通过音乐教育，培养弱势青少年的创造力与自信心。",
+            "yushu_title": "玉树医学研究院",
+            "yushu_desc": "在中国玉树地震后建立，为当地社区提供医疗保健和救援。",
+            "banner_quote": "通过智慧、慈悲和无私的行动，我们可以为所有人创造一个更加和平与有意义的世界。",
+            "banner_quote_author": "确吉仁波切"
+        },
+        "events_page": {
+            "page_title": "活动与课程",
+            "upcoming": "即将举行的活动",
+            "past": "往期活动",
+            "register": "立即报名",
+            "learn_more": "了解更多",
+            "no_events": "目前没有活动。",
+            "subtitle": "活动与聚会",
+            "hero_title": "每一次聚会都是忆起我们共同",
+            "hero_title_italic": "人性的契机。",
+            "hero_desc": "加入确吉仁波切的分享、静修与对话，敞开心扉、平静心神并启发慈悲的行动。",
+            "view_all": "查看所有活动",
+            "watch_webcasts": "观看网络直播",
+            "next_teaching": "下一场国际活动",
+            "featured_title": "人道主义的核心：慈悲付诸行动",
+            "featured_date": "2025年5月24-26日",
+            "featured_location": "英国伦敦",
+            "featured_venue": "Euston路，Friends House",
+            "featured_meta": "线下参与及网络同步直播",
+            "view_details": "查看详情",
+            "euro_tour": "欧洲活动之旅",
+            "nepal_retreats": "加德满都及尼泊尔静修",
+            "explore_nepal": "探索所有在尼泊尔的静修活动",
+            "cant_travel": "无法亲临现场？在线加入。",
+            "cant_travel_desc": "在世界任何地方均可参与。",
+            "book_webcast": "预订网络直播席位",
+            "recorded_desc": "每场活动结束后提供录播视频。",
+            "participation_impact": "您的参与将带来深远影响",
+            "impact_title": "此活动所得收益将用于支持加德满都色仓孤儿院。",
+            "impact_desc": "您的报名支持将帮助为贫困儿童提供教育、庇护所与关怀。",
+            "learn_project": "了解此项目",
+            "quote": "当我们以开放的心相遇时，界限便会消融，我们便会记起：我们是同一人类大家庭。",
+            "quote_author": "确吉仁波切",
+            "filters": {
+                "all_events": "所有活动",
+                "teachings": "分享",
+                "retreats": "静修",
+                "webcasts": "网络直播",
+                "workshops": "工作坊"
+            },
+            "status": {
+                "open_for_registration": "开放报名中",
+                "limited_seats": "名额有限"
+            },
+            "types": {
+                "featured_teaching": "专题分享",
+                "teaching": "分享",
+                "workshop": "工作坊",
+                "retreat": "静修",
+                "session": "环节"
+            },
+            "data": {
+                "euro_1": {
+                    "title": "人道主义的核心：慈悲付诸行动",
+                    "desc": "关于培养同理心、道德生活和更具慈悲心社会的国际分享。",
+                    "meta": "提供线下及网络同步直播",
+                    "location": "英国伦敦",
+                    "venue": "Euston路，Friends House",
+                    "day": "周五 - 周日",
+                    "month": "5月"
+                },
+                "euro_2": {
+                    "title": "日常生活中的智慧与慈悲",
+                    "desc": "",
+                    "meta": "",
+                    "location": "德国柏林",
+                    "venue": "柏林佛教之家",
+                    "day": "周三 - 周五",
+                    "month": "6月"
+                },
+                "euro_3": {
+                    "title": "空性与缘起",
+                    "desc": "",
+                    "meta": "提供线下及网络同步直播",
+                    "location": "法国巴黎",
+                    "venue": "巴黎佛教文化中心",
+                    "day": "周二 - 周四",
+                    "month": "6月"
+                },
+                "euro_4": {
+                    "title": "正念领导力工作坊",
+                    "desc": "",
+                    "meta": "",
+                    "location": "瑞士苏黎世",
+                    "venue": "BIA 欧洲中心",
+                    "day": "周六 - 周日",
+                    "month": "6月"
+                },
+                "nepal_1": {
+                    "title": "帕宾雷巴静修",
+                    "desc": "关于觉知与慈悲的3日闭默静修",
+                    "meta": "",
+                    "location": "尼泊尔帕宾",
+                    "venue": "雷巴静修中心",
+                    "day": "周日 - 周二",
+                    "month": "6月"
+                },
+                "nepal_2": {
+                    "title": "晨间瑜伽环节",
+                    "desc": "每日指导瑜伽与呼吸练习",
+                    "meta": "",
+                    "location": "尼泊尔BIA学院",
+                    "venue": "加德满都博达哈",
+                    "day": "每日",
+                    "month": "6月"
+                },
+                "nepal_3": {
+                    "title": "加德满都禅修周末",
+                    "desc": "禅修、分享与心性修持",
+                    "meta": "",
+                    "location": "尼泊尔加德满都",
+                    "venue": "尼泊尔BIA学院",
+                    "day": "周五 - 周日",
+                    "month": "6月"
+                },
+                "nepal_4": {
+                    "title": "绿度母共修日",
+                    "desc": "一日疗愈与慈悲修持",
+                    "meta": "",
+                    "location": "尼泊尔加德满都",
+                    "venue": "斯瓦扬布地区",
+                    "day": "周六",
+                    "month": "6月"
+                }
+            }
+        },
+        "teachings_page": {
+            "page_title": "智慧",
+            "watch_now": "立即观看",
+            "read_more": "阅读更多",
+            "filter_all": "全部",
+            "hero_badge": "学习 · 思考 · 实践",
+            "hero_title": "觉知之",
+            "hero_title_italic": "旅",
+            "latest_teaching": "最新分享：",
+            "watch_full": "观看完整对话",
+            "browse_all": "浏览所有分享",
+            "pillars_title": "核心支柱",
+            "explore_path": "探索此路径",
+            "continue_practice": "继续您的实践",
+            "continue_desc": "将智慧融入生活——通过录音、文稿和在线共修来深化日常的觉知。",
+            "archive_link": "查看所有智慧档案",
+            "featured": {
+                "title": "内心宁静的艺术",
+                "location": "帕宾开示",
+                "duration": "46分钟",
+                "quote": "觉知不是要去成就的事。它是我们要回归的境地——在日常生活的微小瞬间，一次又一次地回归。",
+                "quote_author": "确吉仁波切"
+            },
+            "intro": "确吉仁波切的智慧扎根于二十多年的僧侣训练——从他在隆德寺的早期誓言到他在佛教哲学中获得的堪布学位——他将古老的冥想修行与现代心理学相结合，这得益于他在C.G.荣格学院和哈佛大学的学习。",
+            "pillars": {
+                "repa": {
+                    "title": "雷巴计划",
+                    "desc": "这是一条为期数年的禅修与静修之路，源自他的根本上师雷巴·楚臣·塔青的传承——从基础的安住到高级的闭关静修。"
+                },
+                "mantra": {
+                    "title": "真言与观想",
+                    "desc": "传统的噶玛噶举诵咒与观想修持，用以稳定心神、打开心扉。"
+                },
+                "psychology": {
+                    "title": "心理学与修心",
+                    "desc": "荣格心理学与佛教哲学的相遇——为应对现代心灵提供实用的工具。"
+                },
+                "philosophy": {
+                    "title": "哲学与闻思",
+                    "desc": "汲取自宗萨和 Shri Diwakar 佛学院堪布级别的佛教哲学训练——将闻思作为洞察的路径。"
+                }
+            },
+            "columns": {
+                "audio": {
+                    "title": "音频环节",
+                    "items": {
+                        "item_1": {
+                            "title": "日常选择中的慈悲",
+                            "meta": "24分钟",
+                            "button": "下载音频"
+                        },
+                        "item_2": {
+                            "title": "从压力到正念：3个简单练习",
+                            "meta": "46分钟",
+                            "button": "下载音频"
+                        }
+                    }
+                },
+                "transcripts": {
+                    "title": "禅修文稿",
+                    "items": {
+                        "item_1": {
+                            "title": "内心宁静的艺术——帕宾开示",
+                            "button": "阅读文稿"
+                        },
+                        "item_2": {
+                            "title": "在忧虑中亦寻得快乐",
+                            "meta": "7分钟",
+                            "button": "阅读文稿"
+                        }
+                    }
+                },
+                "events": {
+                    "title": "即将直播的活动",
+                    "items": {
+                        "item_1": {
+                            "title": "全球分享：现代社会的修心法门",
+                            "meta": "网络直播",
+                            "button": "预留席位"
+                        },
+                        "item_2": {
+                            "title": "晨间瑜伽与反思系列",
+                            "meta": "尼泊尔BIA学院",
+                            "button": "查看详情"
+                        }
+                    }
+                }
+            },
+            "banner_quote": {
+                "text": "质疑一切。你会找到你的真理——然后践行它。",
+                "author": "确吉仁波切"
+            }
+        },
+        "courses_page": {
+            "hero_label": "与仁波切一起学习",
+            "hero_title": "我们的",
+            "hero_title_italic": "课程",
+            "hero_desc": "由确吉仁波切指导的禅修、佛教哲学与慈悲生活系统课程。",
+            "search_placeholder": "搜索课程...",
+            "all_courses": "全部课程",
+            "more_courses": "更多课程",
+            "view_course": "查看课程",
+            "view": "查看",
+            "empty_title": "新课程即将推出。",
+            "empty_desc": "我们正在准备线上及线下课程，敬请期待。",
+            "back_to_all": "返回全部课程",
+            "explore_all": "浏览全部课程",
+            "related_courses": "其他课程",
+            "details_label": "课程详情",
+            "price_label": "课程费用",
+            "enrol_now": "立即报名",
+            "enquire": "咨询报名",
+            "free": "免费",
+            "self_paced": "自定进度",
+            "instructor_label": "授课老师",
+            "starts_label": "开始日期",
+            "ends_label": "结束日期",
+            "duration_label": "时长",
+            "lessons_label": "课节数",
+            "lessons_heading": "课程内容",
+            "lessons_summary": "共 :count 节 · :free 节免费试看",
+            "lesson_n": "第 :n 课",
+            "now_playing": "正在播放",
+            "free_preview": "免费试看",
+            "subscribers": "完整课程",
+            "locked_message": "本课属于完整课程。一次购买即可随时观看全部课节。",
+            "subscribe_unlock": "解锁课程",
+            "buy_email_label": "您的电子邮箱",
+            "buy_button": "立即报名 · :price",
+            "buy_note": "一次性付款，由 Dodo Payments 提供安全支付。全部课节：:access。",
+            "already_bought": "已购买？请登录",
+            "checkout_failed": "暂时无法打开付款页面，请稍后再试。",
+            "you_own_course": "您已购买本课程，全部课节均已解锁。",
+            "purchase_thanks": "感谢您的购买！付款已确认，全部课节均已解锁。",
+            "start_watching": "开始观看",
+            "my_courses": "我的课程",
+            "purchased_title_waiting": "正在确认付款…",
+            "purchased_waiting": "感谢您的购买！我们正在确认您的付款，通常只需几秒钟，本页面会自动刷新。",
+            "purchased_title_confirmed": "付款已确认",
+            "purchased_confirmed": "我们已向您的邮箱发送登录链接。打开链接即可观看《:course》的全部课节。如几分钟内未收到，请查看垃圾邮件文件夹。",
+            "purchased_title_failed": "付款未完成",
+            "purchased_failed": "付款未成功，您未被扣款。您可以返回课程页面重试。",
+            "back_to_course": "返回课程",
+            "sign_in_title": "登录我的课程",
+            "sign_in_desc": "请输入您购买课程时使用的电子邮箱。我们会发送登录链接，无需密码。",
+            "sign_in_button": "发送登录链接",
+            "sign_in_sent": "如果 :email 已购买课程，登录链接正在发送中，30 分钟内有效。请同时查看垃圾邮件文件夹。",
+            "my_courses_empty": "您还没有课程。",
+            "signed_in_as": "已登录：:email",
+            "sign_out": "退出登录",
+            "schedule_label": "上课时间",
+            "format_label": "形式",
+            "location_label": "地点",
+            "level_label": "程度",
+            "language_label": "授课语言",
+            "enroll_now": "立即报名",
+            "enrolled_badge": "已报名",
+            "continue_course": "继续学习",
+            "coming_soon": "即将推出",
+            "opens_on": ":date 开放",
+            "coming_soon_note": "本课程正在准备中。请关注确吉仁波切的 Facebook、Instagram 或 TikTok，第一时间获知开课消息。",
+            "lessons_count": "{1} :count 节课|[2,*] :count 节课",
+            "included_heading": "课程包含",
+            "included_lessons": "{1} :count 节视频课程|[2,*] :count 节视频课程",
+            "included_workbook": "可下载的:label",
+            "included_access": "自主进度，任何设备均可观看",
+            "access_lifetime": "终身观看",
+            "access_days": "{1} 可观看 :days 天|[2,*] 可观看 :days 天",
+            "download_workbook": "下载 PDF 练习手册",
+            "workbook_locked": "PDF 练习手册已锁定",
+            "workbook_locked_note": "购买课程后即可下载 PDF 练习手册。",
+            "workbook_admin_note": "您以管理员身份登录，所以可以下载。未购买课程的访客看到的是锁定状态。",
+            "formats": {
+                "online": "线上",
+                "in_person": "线下",
+                "hybrid": "线上及线下"
+            },
+            "levels": {
+                "all": "所有程度",
+                "beginner": "初级",
+                "intermediate": "中级",
+                "advanced": "高级"
+            },
+            "languages": {
+                "en": "英语",
+                "zh": "中文",
+                "en_zh": "中英双语"
+            }
+        },
+        "account": {
+            "nav_sign_in": "登录",
+            "nav_account": "我的账户",
+            "avatar_label": "头像",
+            "avatar_help": "支持 JPG、PNG、GIF 或 WebP，最大 8 MB，将裁剪为正方形。",
+            "avatar_upload": "上传照片",
+            "avatar_change": "更换照片",
+            "avatar_remove": "移除",
+            "avatar_saved": "您的头像已保存。",
+            "avatar_removed": "您的头像已移除。",
+            "avatar_unreadable": "无法读取此图片，请尝试 JPG 或 PNG 照片。",
+            "avatar_failed": "头像保存失败，请重试。",
+            "nav_view_profile": "查看个人资料",
+            "nav_log_out": "退出登录",
+            "nav_log_in": "登录",
+            "nav_sign_up": "注册",
+            "sign_in_title": "登录",
+            "sign_in_desc": "登录后可查看您的课程、学习进度和来自仁波切团队的消息。",
+            "email": "邮箱",
+            "password": "密码",
+            "password_confirm": "再次输入密码",
+            "password_help": "至少 8 个字符。",
+            "name": "您的姓名",
+            "remember": "保持登录",
+            "forgot": "忘记密码？",
+            "sign_in_button": "登录",
+            "no_account": "还没有账户？",
+            "create_account": "注册",
+            "or": "或",
+            "link_desc": "未注册就购买了课程？通过邮件获取一次性登录链接。",
+            "register_title": "注册账户",
+            "register_desc": "在一个地方管理您的课程、进度和消息。",
+            "register_button": "注册",
+            "have_account": "已有账户？",
+            "forgot_title": "忘记密码？",
+            "forgot_desc": "输入您的邮箱，我们会发送设置新密码的链接。",
+            "forgot_button": "发送重置链接",
+            "back_to_sign_in": "返回登录",
+            "reset_title": "设置新密码",
+            "reset_button": "保存密码",
+            "check_email_register": "账户已创建！请在下方登录以报名课程。我们也已向 :email 发送了一封确认邮件。",
+            "email_confirmed": "邮箱已确认，欢迎！",
+            "wrong_password": "邮箱或密码不正确。如果您未注册就购买了课程，请点击“忘记密码？”设置密码。",
+            "verify_first": "请先确认您的邮箱。我们已再次发送确认链接。",
+            "sign_in_to_enroll": "请先登录或注册账户，然后报名本课程。",
+            "sign_in_to_enroll_button": "登录后报名",
+            "reset_sent": "如果 :email 已注册，设置新密码的链接正在发送中，60 分钟内有效。",
+            "reset_invalid": "此链接已过期或已使用，请重新申请。",
+            "password_set": "密码已保存，您已登录。",
+            "wrong_current_password": "当前密码不正确。",
+            "saved": "账户信息已保存。",
+            "dashboard_title": "我的主页",
+            "hello": "扎西德勒，:name",
+            "stat_courses": "我的课程",
+            "stat_lessons_done": "已完成课节",
+            "stat_time_left": "剩余观看时间",
+            "stat_unread": "新消息",
+            "lessons_done": "已完成 :done \/ :total 节",
+            "time_left": "剩余 :time",
+            "course_complete": "课程已完成",
+            "access_lifetime": "终身观看",
+            "access_days_left": "{0} 今天到期|{1} 剩余 1 天|[2,*] 剩余 :days 天",
+            "access_until": "至 :date",
+            "continue": "继续学习",
+            "workbook_short": "PDF 手册",
+            "ended_heading": "已到期",
+            "expired_on": ":date 到期",
+            "not_active": "未生效",
+            "renew": "重新购买",
+            "messages_heading": "消息",
+            "no_messages": "暂无消息。",
+            "nothing_coming": "暂无新课程预告。",
+            "days_word": "{1} 天|[0,*] 天",
+            "back_dashboard": "返回我的主页",
+            "account_heading": "账户",
+            "current_password": "当前密码",
+            "new_password": "新密码",
+            "new_password_help": "留空则不更改密码。",
+            "no_password_yet": "您目前通过邮件链接登录。可在下方设置密码，以便用密码登录。",
+            "save": "保存",
+            "mark_complete": "标记为已完成",
+            "completed": "已完成",
+            "access_ended_notice": "您对本课程的观看权限已于 :date 到期。重新购买即可继续观看。"
+        },
+        "blog": {
+            "page_title": "博客与洞见",
+            "read_more": "阅读更多",
+            "by": "作者",
+            "min_read": "分钟阅读"
+        },
+        "contact": {
+            "page_title": "联系我们",
+            "name": "全名",
+            "email": "电子邮件",
+            "message": "留言",
+            "send": "发送消息",
+            "success": "您的消息已发送！"
+        },
+        "projects": {
+            "page_title": "项目与计划",
+            "learn_more": "了解更多",
+            "view_all": "查看所有项目"
+        },
+        "media": {
+            "page_title": "媒体库",
+            "photos": "照片",
+            "videos": "视频",
+            "watch": "观看"
+        },
+        "common": {
+            "learn_more": "了解更多",
+            "read_more": "阅读更多",
+            "view_all": "查看全部",
+            "back": "返回",
+            "loading": "加载中...",
+            "search": "搜索"
+        },
+        "home": {
+            "hero_subtitle": "充满慈悲与智慧的一生",
+            "hero_title": "帮助他人，\n生命如此美好。",
+            "hero_quote": "通过智慧、慈悲与无私的行动，我们可以为所有人创造一个更加和平与有意义的世界",
+            "hero_quote_author": "确吉仁波切",
+            "hero_cta1_text": "查看活动",
+            "hero_cta2_text": "观看视频",
+            "life_service_label": "服务的一生",
+            "life_service_title": "致力于\n慈悲与智慧的一生",
+            "life_service_paragraph_1": "确吉仁波切的修行旅程体现了早期的精神召唤和多年的严谨修行。从寺院训练到深入的哲学研究，以及在群山中的游历，他的道路是一个不断学习和内在探索的过程。",
+            "life_service_paragraph_2": "基于所有传统都追求同一种幸福本质的信念，他今天的工作已经超越了单纯的传统角色——为有需要的人提供指引、慈悲与支持。",
+            "life_service_quote": "生命的意义不是追求快乐，而是成为别人生命中快乐的源泉。",
+            "life_service_quote_author": "确吉仁波切",
+            "life_service_learn_more_text": "了解仁波切的生平",
+            "guidance_label": "修行之道",
+            "guidance_heading": "日常生活指引",
+            "guidance_desc": "简单的修行与见地，帮助您带着觉知、目标与平静生活。",
+            "guidance_quote": "智慧不仅仅是用来理解的，而是要融入生活。在日常小事中，每一天。",
+            "guidance_quote_author": "确吉仁波切",
+            "guidance_cards": [
+                {
+                    "title": "禅修",
+                    "description": "培养内在的宁静与清澈的心境。"
+                },
+                {
+                    "title": "哲学",
+                    "description": "探索关于生命、心灵与现实的深邃智慧。"
+                },
+                {
+                    "title": "慈悲行持",
+                    "description": "参与有意义的奉献与社区关怀。"
+                },
+                {
+                    "title": "正念生活",
+                    "description": "将智慧与宁静融入日常生活的每一刻。"
+                }
+            ],
+            "initiatives": {
+                "featured": {
+                    "title": "BIA 学院",
+                    "description": "从禅修、教育到关怀与社区，这些项目让智慧切实融入生活。"
+                },
+                "item_0": {
+                    "title": "雷巴静修所",
+                    "description": "一个用于禅修、疗愈与个人蜕变的宁静庇护所。"
+                },
+                "item_1": {
+                    "title": "色仓之家",
+                    "description": "支持并赋能来自尼泊尔农村地区的孤儿和贫困青少年。"
+                },
+                "item_2": {
+                    "title": "尼泊尔佛教协会",
+                    "description": "联合多元佛教社群，促进和平、慈悲与文化传承。"
+                }
+            },
+            "events": {
+                "meditation-retreat": {
+                    "title": "禅修营",
+                    "description": "三日静默禅修"
+                },
+                "morning-yoga-session": {
+                    "title": "晨间瑜伽课程",
+                    "description": "清晨指导瑜伽与呼吸练习"
+                }
+            },
+            "quote_think_freely": "自由思考。\n审视您的信念。\n超越您的见解。",
+            "quote_think_freely_author": "确吉仁波切",
+            "compassion_title": "慈悲付诸行动。",
+            "compassion_subtitle": "改变生命。",
+            "compassion_desc": "从禅修、教育到关怀与社区，这些项目让智慧切实融入生活。",
+            "compassion_link_text": "探索我们的影响力",
+            "events_label": "即将举行",
+            "events_heading_line2": "课程与",
+            "events_heading_highlight": "活动",
+            "events_subtext": "探索即将举行的静修、网络研讨会与课程。",
+            "events_button_text": "查看所有活动 →",
+            "dive_banner_text": "深入探索智慧与实修。",
+            "dive_banner_button_text": "探索所有内容",
+            "newsletter_heading": "保持联系",
+            "newsletter_subheading": "与我们同行，无论您身在何处。",
+            "newsletter_button_text": "加入旅程",
+            "newsletter_disclaimer": "仅发送有价值的更新，无垃圾邮件。",
+            "quote_question_everything_title": "质疑一切！",
+            "quote_question_everything_line2": "您将找到自己的真理",
+            "quote_question_everything_line3": "然后活出它",
+            "quote_question_everything_author": "确吉仁波切",
+            "footer_heading": "携手同行修行路",
+            "footer_text": "通过智慧和慈悲的行持，我们期盼创造一个更具觉知、友善与觉醒的世界。"
+        },
+        "projects_page": {
+            "breadcrumb_home": "首页",
+            "breadcrumb_projects": "项目",
+            "hero_label": "行菩萨道",
+            "hero_title_line1": "帮助他人 —",
+            "hero_title_italic": "美好",
+            "hero_title_line2": "生命如此",
+            "hero_desc": "以下每一个项目都是连接禅修与正念的桥梁——在尼泊尔、锡金、西藏及其他地区，将内在的宁静化为实际的行动。",
+            "learn_more": "了解更多",
+            "stats_badge": "可衡量的影响力",
+            "stats_title_main": "慈悲，",
+            "stats_title_italic": "以数字见证",
+            "stats_desc": "微小而持久的行动，汇聚成深远的改变。",
+            "stats_disclaimer": "* 数据将在发布前与团队核实。",
+            "walk_title": "与我们同行",
+            "walk_desc": "无论您以何种方式受到召唤，这里都有属于您的位置。",
+            "walk_note": "每一次付出——时间、技能或资源——都会成为这项工作的一部分。",
+            "projects": {
+                "bia-institute": {
+                    "title": "BIA 学院",
+                    "description": "位于加德满都的职业手工艺培训学院，通过职业技能培训和自力更生项目赋能残障人士。"
+                },
+                "sertshang-home": {
+                    "title": "色仓之家",
+                    "description": "在家庭般的环境中为尼泊尔儿童提供安全庇护、教育和营养支持。"
+                },
+                "bodhisattva-school": {
+                    "title": "菩萨学校",
+                    "description": "为经济困难家庭的儿童提供现代化、高品质且负担得起的教育。"
+                },
+                "rural-education-support": {
+                    "title": "农村教育支持",
+                    "description": "通过提供优秀的教师和必要资源，提升尼泊尔偏远地区的教育质量。"
+                }
+            },
+            "stats": [
+                {
+                    "value": "1,250+",
+                    "label": "职业技能毕业生",
+                    "sub": "（BIA 基金会）"
+                },
+                {
+                    "value": "320+",
+                    "label": "获得安置与教育的儿童",
+                    "sub": "（色仓之家）"
+                },
+                {
+                    "value": "18,000+",
+                    "label": "通过灾后救援获助的患者",
+                    "sub": "（玉树医学研究院）"
+                },
+                {
+                    "value": "20+",
+                    "label": "年持续不断的人道主义工作",
+                    "sub": ""
+                }
+            ],
+            "ctas": [
+                {
+                    "label": "捐款支持"
+                },
+                {
+                    "label": "成为志愿者"
+                },
+                {
+                    "label": "分享您的技能"
+                }
+            ]
+        },
+        "contact_page": {
+            "hero_label": "联系",
+            "hero_title": "让我们",
+            "hero_title_italic": "连接",
+            "hero_desc": "无论您是寻求指导、对我们的项目感兴趣，还是希望开展合作，我们都诚挚欢迎您的来信。我们将尽力提供帮助。",
+            "hero_quote": "帮助他人 —— 生命如此美好。",
+            "hero_quote_author": "确吉仁波切",
+            "form_badge": "直接留言",
+            "form_heading": "给我们发送消息",
+            "form_desc": "请选择您咨询的类别，以便我们能够将您的消息转交到相应的团队。",
+            "hubs_title": "直接联系枢纽",
+            "view_map": "在地图上查看",
+            "closing_quote": "愿一切有情众生皆得安乐。愿一切有情众生皆离苦得乐。<br>感谢您的联系。",
+            "hubs": {
+                "1": {
+                    "title": "禅修与智慧",
+                    "desc": "关于智慧资源、雷巴项目、静修营以及禅修的相关问题。"
+                },
+                "2": {
+                    "title": "BIA 基金会",
+                    "desc": "合作伙伴、志愿者机会以及常规咨询。"
+                },
+                "3": {
+                    "title": "媒体与出版",
+                    "desc": "媒体咨询、采访及新闻发布请求。"
+                },
+                "4": {
+                    "title": "色仓孤儿院",
+                    "desc": "提供支持、捐赠及关于孤儿院的信息。"
+                }
+            },
+            "note_badge": "正念提醒",
+            "note_text": "仁波切经常在外游历或处于闭关禅修中。对于紧急的灵修咨询或常规指导，请发送电子邮件至“禅修与智慧”中心。对于志愿者和BIA中心事宜，请发送电子邮件至“BIA”中心。请允许3至5个工作日的回复时间——非常感谢您的耐心与理解。",
+            "bases_badge": "我们的分支机构",
+            "bases_title": "我们的全球基地",
+            "bases": {
+                "1": {
+                    "country": "尼泊尔",
+                    "city": "加德满都",
+                    "address": "BIA 基金会<br>色仓孤儿院<br>加德满都，拉金帕特<br>尼泊尔"
+                },
+                "2": {
+                    "country": "瑞士",
+                    "city": "苏黎世",
+                    "address": "荣格学院学习中心<br>Seefeld大街234号<br>8008 苏黎世<br>瑞士"
+                },
+                "3": {
+                    "country": "印度",
+                    "city": "葛伦堡",
+                    "address": "音乐学院<br>Upper Cart路<br>葛伦堡 – 734301<br>西孟加拉邦，印度"
+                }
+            }
+        },
+        "donations_page": {
+            "hero_label": "支持 BIA",
+            "hero_title": "进行",
+            "hero_title_italic": "捐款支持",
+            "hero_desc": "您的慷慨助力我们践行“行菩萨道”的使命，帮助残障人士重获生计、尊严与独立。",
+            "intro_quote": "我们非常感谢您支持我们的目标和活动。您可以通过直接行动或捐款来帮助我们。如果您想支持特定的 BIA 项目，请在捐款时注明。",
+            "intro_note": "我们接受通过银行直接存款进行捐款。",
+            "transfer_methods": "汇款方式",
+            "bank_accounts": "银行账户",
+            "local_int": "本地与国际",
+            "europe": "欧洲",
+            "copy": "复制",
+            "copied": "✓ 已复制！",
+            "about_title": "关于 BIA 基金会",
+            "about_p1": "行菩萨道（BIA）基金会是由确吉仁波切在加德满都创立的非政府组织，并于2014年8月27日在尼泊尔政府正式注册。",
+            "about_p2": "与西方国家传统基金会的法律框架不同，在尼泊尔它是一个为慈善目的筹集资金的非营利组织，完全致力于创造可持续的社会影响并为残障人士提供职业技能。",
+            "banks": {
+                "nepal": {
+                    "country": "尼泊尔",
+                    "acc_name_label": "银行账户名称",
+                    "bank_name_label": "银行名称",
+                    "acc_num_label": "账号",
+                    "swift_label": "SWIFT 代码",
+                    "address_label": "银行地址",
+                    "address_val": "尼泊尔加德满都德巴路"
+                },
+                "switzerland": {
+                    "country": "瑞士",
+                    "holder_label": "账户持有人",
+                    "bank_label": "银行",
+                    "iban_label": "IBAN",
+                    "acc_num_label": "账号",
+                    "swift_label": "BIC\/SWIFT"
+                },
+                "germany": {
+                    "country": "德国",
+                    "assoc_label": "协会名称",
+                    "bank_label": "银行名称",
+                    "iban_label": "IBAN",
+                    "bic_label": "BIC"
+                },
+                "austria": {
+                    "country": "奥地利",
+                    "rep_label": "代表协会",
+                    "rep_sub": "代表 BIA 在奥地利的非营利协会",
+                    "email_label": "电子邮件",
+                    "acc_name_label": "账户名称",
+                    "iban_label": "IBAN",
+                    "swift_label": "BIC\/SWIFT"
+                }
+            }
+        },
+        "corporate_page": {
+            "hero_label": "支持 BIA",
+            "hero_title": "企业",
+            "hero_title_italic": "合作伙伴",
+            "hero_desc": "将您的企业社会责任与促进真实、持久社会转型的模式相结合。探索我们可以如何合作。",
+            "collab_label": "与我们合作",
+            "collab_title": "合作",
+            "collab_title_italic": "途径",
+            "collab_desc": "企业在扩大 BIA 的职业技能普及中发挥着至关重要作用。通过与我们合作，贵组织将帮助尼泊尔的残障手工艺人提供专业培训、可持续基础设施和独立的生计。",
+            "pathways": {
+                "csr": {
+                    "title": "企业社会责任（CSR）赞助",
+                    "desc": "直接赞助职业技能培训课程或为 BIA 工坊购买原材料，直接资助残障人士的教育。"
+                },
+                "gifting": {
+                    "title": "企业礼品",
+                    "desc": "为您的企业礼品和活动采购合乎道德的、手工制作的 BIA 产品（唐卡画、天然藏香、手织达卡工艺品）。"
+                },
+                "solidarity": {
+                    "title": "团结互助项目",
+                    "desc": "支持或共同赞助我们的社会创业计划，为年轻创业者提供商业辅导和曝光度。"
+                },
+                "employee": {
+                    "title": "员工参与",
+                    "desc": "组织志愿服务活动、募捐活动或文化交流项目，使您的员工队伍与 BIA 的价值观保持一致。"
+                }
+            },
+            "cafe": {
+                "label": "特色团结互助项目",
+                "title": "BIA",
+                "title_italic": "咖啡馆",
+                "location_label": "地点",
+                "location_val": "加德满都，金多，斯瓦扬布",
+                "desc_p1": "BIA 咖啡馆坐落在斯瓦扬布的金多。这是一个温馨宁静的地方，提供健康的素食、绝佳的氛围和新鲜的咖啡——是与挚爱共度时光的完美去处。您可以啜饮一杯咖啡，享受我们丰富的藏书。",
+                "desc_p2": "这是由色仓孤儿院的年轻创业者经营的团结互助项目，为他们提供关键的商业所有权培训和自力更生的技能。",
+                "instagram": "在 Instagram 上关注",
+                "facebook": "在 Facebook 上联系"
+            },
+            "cta": {
+                "title": "与我们一起亮相",
+                "desc": "如果您对企业合作、赞助或让您的社会企业在我们的网络中展示感兴趣，请联系我们。",
+                "btn": "取得联系"
+            }
+        },
+        "media_page": {
+            "hero_label": "媒体",
+            "hero_title": "倾听。观看。<br\/>回归宁静。",
+            "hero_desc": "讲座、智慧分享和传统之声——无论您在解脱之路上身处何方。",
+            "listen_btn": "聆听",
+            "watch_btn": "观看",
+            "podcasts_label": "播客：当东方遇见西方",
+            "podcasts_desc": "融合佛法智慧与现代心理学的对话。",
+            "view_all": "查看全部",
+            "retreats_label": "开示录像与静修营",
+            "retreats_desc": "长篇分享、静修营以及问答环节。",
+            "albums_label": "流媒体专辑：传统疗愈真言",
+            "albums_desc": "用于疗愈、保护和内在平衡的神圣声音。",
+            "play_album": "播放专辑",
+            "download_audio": "下载音频",
+            "tracks_label": "曲目",
+            "audio_tab": "音频",
+            "video_tab": "视频",
+            "quote_text": "\"当心安住于其自身本性时，<br class=\\\"hidden sm:block\\\" \/>每一个当下皆成为修持之路。\"",
+            "quote_author": "确吉仁波切",
+            "podcasts": [
+                {
+                    "title": "在忧虑中寻得快乐"
+                },
+                {
+                    "title": "当荣格遇见佛法"
+                },
+                {
+                    "title": "慈悲心理学"
+                },
+                {
+                    "title": "从压力到正念：三种禅修修持"
+                }
+            ],
+            "retreats": [
+                {
+                    "title": "内在和平的艺术",
+                    "place": "尼泊尔帕宾",
+                    "kind": "开示"
+                },
+                {
+                    "title": "理解心识",
+                    "place": "BIA 学院",
+                    "kind": "开示"
+                },
+                {
+                    "title": "觉知地生活",
+                    "place": "雷巴静修营",
+                    "kind": "分享"
+                },
+                {
+                    "title": "与仁波切的问答",
+                    "place": "尼泊尔帕宾",
+                    "kind": "问答"
+                }
+            ],
+            "albums": [
+                {
+                    "title": "观音心咒合集",
+                    "meta": "12 首曲目 · 64 分钟"
+                },
+                {
+                    "title": "度母疗愈真言",
+                    "meta": "10 首曲目 · 52 分钟"
+                },
+                {
+                    "title": "药师佛真言",
+                    "meta": "11 首曲目 · 55 分钟"
+                },
+                {
+                    "title": "守护真言",
+                    "meta": "9 首曲目 · 47 分钟"
+                }
+            ],
+            "tracks": [
+                {
+                    "title": "引言"
+                },
+                {
+                    "title": "心之本性"
+                },
+                {
+                    "title": "回归宁静"
+                },
+                {
+                    "title": "放下的艺术"
+                },
+                {
+                    "title": "带着觉知生活"
+                },
+                {
+                    "title": "问答环节"
+                }
+            ]
+        },
+        "blog_page": {
+            "hero_label": "思想与智慧",
+            "hero_title": "专栏",
+            "hero_title_italic": "博客",
+            "hero_desc": "探索关于佛教哲学、心理学研究以及确吉仁波切人道主义工作的长篇洞察与最新动态。",
+            "search_placeholder": "搜索文章...",
+            "all_articles": "全部文章",
+            "featured_label": "精选文章",
+            "read_article": "阅读文章",
+            "read": "阅读",
+            "latest_reflections": "最新沉思",
+            "back_to_all": "返回全部文章",
+            "read_suffix": "阅读",
+            "share_reflection": "分享这篇感悟",
+            "author_label": "作者",
+            "author_subtitle": "心灵导师与人道主义者",
+            "author_desc": "确吉仁波切精进修持藏传佛教哲学和出家戒律逾二十年，同时致力于荣格心理学研究以服务现代社会。",
+            "details_label": "详情",
+            "published_label": "发布时间：",
+            "reading_time_label": "阅读时间：",
+            "category_label": "类别：",
+            "explore_all": "探索全部文章",
+            "related_articles": "相关文章",
+            "empty_title": "未找到文章",
+            "empty_desc": "我们找不到符合您筛选条件的文章。请尝试调整您的搜索或过滤条件。",
+            "categories": {
+                "mindfulness": "正念",
+                "social_action": "社会行动",
+                "psychology": "心理学",
+                "buddhist_wisdom": "佛法智慧",
+                "compassion": "慈悲"
+            },
+            "posts": {
+                "architecture-of-stillness-finding-space-in-chaotic-world": {
+                    "title": "宁静的结构：在混乱的世界中寻找空间",
+                    "excerpt": "在一个被不断加速驱动的世界里，宁静的修持不是逃避现实，而是终极的澄明之举。探索如何为您的心灵创造呼吸的空间。",
+                    "content": "<p>在现代社会中，我们不断被催促着行动、生产和做出反应。心就像一个动荡的湖，被无休止的通知、期望和义务之风搅动。当湖水动荡时，我们看不见湖底。只有当水面平静下来，深处的美丽才会显现。<\/p><p>宁静不仅仅是缺乏运动，而是清澈觉知的存在。它是一种在噪音环绕中依然安住于当下的能力。每天清晨保持十分钟的静默，我们就在内心创造了一个避难所。<\/p><p>要修持宁静的结构，首先要观察你的呼吸。放下想要控制或修改它的需求。只需单纯地见证吸气和呼气。当念头升起时，像看待天空中飘过的云朵一样接纳它们，然后轻轻地将注意力带回呼吸上。通过坚持修持，念头之间的空间会逐渐扩大，展现出深层的内在平静。<\/p>"
+                },
+                "compassion-in-action-bridging-contemplative-wisdom-with-social-impact": {
+                    "title": "慈悲在行动：连接禅修智慧与社会影响",
+                    "excerpt": "古老的精神智慧如何启迪我们应对现代人道主义危机？探索内在修行与外在服务的协同效应。",
+                    "content": "<p>真正的慈悲不是被动的同情，而是一种驱使我们为他人福祉采取行动的动态力量。当我们目睹痛苦时，人类自然的反应是同理心。然而，如果没有经过训练，同理心可能会导致心力交瘁。而慈悲是无量无边的，因为它根植于智慧与无私。<\/p><p>在 BIA 基金会，我们一直致力于将这一哲学落地于切实的工作中。通过在尼泊尔为残障人士提供培训和就业，我们证明了精神上的证悟必须与实际行动齐学并进。仅为他人祈祷是不够的，我们必须成为自己愿望的双手和双脚。<\/p><p>当你把正念与行动相结合时，你的日常工作就成了一种修行。每一次互动都是表达善意的机会，每一个挑战都是耐心的功课，每一次成功都是集体的胜利。<\/p>"
+                },
+                "buddhism-meets-analytical-psychology-union-of-mind-and-soul": {
+                    "title": "佛教遇见分析心理学：心识与灵魂的结合",
+                    "excerpt": "深入探讨卡尔·荣格的分析心理学与佛教关于心灵本性智慧之间引人入胜的平行之处。",
+                    "content": "<p>几个世纪以来，东方和西方的传统都在试图绘制人类意识的迷宫。佛教通过内省和禅修来探索心灵，而西方心理学则开发了分析工具来探索无意识。<\/p><p>卡尔·荣格深受东方哲学的影响。他的集体无意识概念与佛教的阿赖耶识（storehouse consciousness）有着惊人的相似之处。这两个概念都认识到，我们携带着深层的原型和业力倾向，在我们的潜意识中影响着我们的行为。<\/p><p>通过将这两个框架结合在一起，我们可以开发出一条更具整体性的疗愈之路。将阴影工作与慈心禅相结合，使我们能够以慈悲的态度面对自己个人的创伤，将心理上的痛苦转化为精神上的洞见。<\/p>"
+                },
+                "art-of-mindful-listening-in-divided-world": {
+                    "title": "分裂世界中的正念倾听艺术",
+                    "excerpt": "在极化辩论的时代，倾听已成为一门遗失的艺术。学习深度的、慈悲的倾听如何治愈关系并促进理解。",
+                    "content": "<p>我们生活在一个每个人都想表达，但很少有人愿意倾听的世界。真正的沟通不是在对方说话时准备你的反驳。而是奉献你的全然安住，不带任何评判或过滤。<\/p><p>正念倾听需要我们安静自己内心的独白。这意味着不仅要倾听所说出的言语，还要倾听这些言语背后的情绪和需求。当我们用慈悲心倾听时，就为说话者创造了一个表达他们真相的安全空间。<\/p><p>下一次当你发现自己处于困难的对话中时，试着在回应前暂停一下。进行一次自觉的呼吸，注意到你内心升起的任何防备，并将注意力完全集中在理解对方的观点上。这个简单的转变可以缓和冲突，为真正的连接铺平道路。<\/p>"
+                },
+                "transforming-anger-path-of-the-bodhisattva": {
+                    "title": "转化嗔恨：菩萨之道",
+                    "excerpt": "嗔恨是一种强大且具有毁灭性的情绪，但它也包含着澄明的原始能量。发现将嗔恨转化为智慧的佛教方法。",
+                    "content": "<p>嗔恨就像一团狂野之火；它烧毁了我们善业的森林，伤害了我们周围的人。传统的佛教智慧将嗔恨比作心里拿着一块热煤，企图扔向别人；而你才是那个首先被烫伤的人。<\/p><p>然而，压抑嗔恨并不是解决办法。压抑的嗔恨只会发酵并表现为怨恨或抑郁。相反，菩萨之道教导我们直接直视嗔恨的本质。当我们用正念审视嗔恨时，我们会发现它并不是实有的。它只是由于未被满足的需求或感知到的威胁而产生的暂时能量阴云。<\/p><p>通过运用安忍的对治法并修持慈心禅，我们可以平息嗔恨的火焰。我们开始理解，那个伤害我们的人自己也处于痛苦中，且因无明而行事。这种认识将我们的嗔恨转化为积极的慈悲，使我们能够以智慧做出回应，而不是盲目地做出反应。<\/p>"
+                },
+                "living-from-the-heart-daily-rituals-for-cultivating-loving-kindness": {
+                    "title": "发自内心地生活：培养慈悲心的每日仪式",
+                    "excerpt": "将慈爱禅修（Metta）融入日常生活的实用指南，以扩大您的关爱与接纳能力。",
+                    "content": "<p>慈心是希望所有众生都获得快乐并远离痛苦的愿望。它不是一个抽象的概念，而是一种必须每日训练的心灵习惯。正如我们锻炼身体一样，我们必须锻炼我们去爱和接纳的能力。<\/p><p>一个简单的每日仪式是慈心禅。舒适地坐着，闭上眼睛，在内心产生一种爱和安全的感觉。首先祝福自己：“愿我安乐，愿我健康，愿我生活安然。”然后，逐渐将这个祝愿扩大到挚爱的人、普通人、难以相处的人，最终扩大到全世界的所有有情众生。<\/p><p>当你以这种态度开始新的一天时，它会改变你观察世界的方式。杂货店的店员、路上的司机和难以相处的同事不再是障碍，而是寻求快乐的同行旅伴。发自内心地生活将你的一生从自我保护的立场转变为全然开放的奉献。<\/p>"
+                }
+            }
+        },
+        "chat": {
+            "lets_talk": "聊一聊吧",
+            "typing": "正在输入…",
+            "open": "与:name聊天",
+            "close": "关闭聊天",
+            "subtitle": "消息",
+            "intro": "可以询问您的修持或课程，回复会显示在这里。",
+            "loading": "加载中…",
+            "placeholder": "输入消息",
+            "send": "发送",
+            "today": "今天",
+            "yesterday": "昨天",
+            "sent": "已发送",
+            "seen": "已读",
+            "sending": "发送中…",
+            "failed": "未发送",
+            "retry": "重试",
+            "react": "回应",
+            "reply": "回复",
+            "more": "更多",
+            "remove_for_you": "为我删除",
+            "unsend": "为所有人撤回",
+            "you_unsent": "你撤回了一条消息",
+            "they_unsent": "消息已撤回",
+            "original_unsent": "原消息已撤回",
+            "you_replied": "你回复了 Chogyal Rinpoche",
+            "you_replied_self": "你回复了自己",
+            "they_replied": "Chogyal Rinpoche 回复了你",
+            "they_replied_self": "Chogyal Rinpoche 回复",
+            "replying_to_them": "正在回复 Chogyal Rinpoche",
+            "replying_to_self": "正在回复自己",
+            "cancel_reply": "取消回复",
+            "remove": "删除",
+            "copy": "复制",
+            "cancel": "取消",
+            "remove_title": "你想为谁删除这条消息？",
+            "unsend_desc": "这条消息将为聊天中的所有人撤回。Chogyal Rinpoche 可能已经看过，并会保留一份记录。",
+            "remove_desc": "这条消息只会为你删除。Chogyal Rinpoche 仍然可以看到。",
+            "voice_message": "语音消息",
+            "audio": "音频",
+            "record": "录制语音消息",
+            "recording": "正在录音…",
+            "cancel_recording": "取消录音",
+            "send_voice": "发送语音消息",
+            "mic_denied": "麦克风已被阻止。请点击网址旁的锁形（或 ⓘ）图标，允许使用麦克风，然后重试。",
+            "mic_insecure": "语音消息需要安全连接。请使用 https:\/\/ 打开本网站后重试。",
+            "mic_missing": "此设备上未找到麦克风。",
+            "mic_busy": "麦克风正被其他应用使用。请关闭该应用后重试。",
+            "notify_title": "确吉仁波切",
+            "notify_ask": "仁波切回复时通知您——即使没有打开本网站。",
+            "notify_on": "开启",
+            "notify_later": "稍后",
+            "sound_on": "开启消息提示音",
+            "sound_off": "关闭消息提示音",
+            "mic_unsupported": "此浏览器无法录制语音消息。",
+            "attach": "发送照片、视频或文件",
+            "photo": "照片",
+            "video": "视频",
+            "remove_file": "移除文件",
+            "file_too_big": "文件太大（最大 25 MB）。较长的视频请改为分享链接。",
+            "file_type": "无法发送此类文件。可发送照片、视频、PDF、Word、Excel、PowerPoint、文本、ZIP 和音频。"
+        },
+        "dashboard": {
+            "at_a_glance": "学习概览",
+            "status_completed": "已完成",
+            "status_in_progress": "学习中",
+            "status_not_started": "未开始",
+            "nav_overview": "概览",
+            "nav_courses": "我的课程",
+            "nav_messages": "消息",
+            "nav_account": "我的账户",
+            "promo_title": "继续您的修行之路",
+            "promo_text": "探索确吉仁波切的更多教法。",
+            "hero_continue": "从上次停下的地方继续学习“:course”。",
+            "continue_learning": "继续学习",
+            "hero_all_done": "您已完成所有课程，随喜您的修持！",
+            "hero_start": "从确吉仁波切的一门课程开始您的旅程。",
+            "view_all": "查看全部",
+            "recommended": "为您推荐",
+            "learning_progress": "学习进度",
+            "overall": "已完成 :percent%",
+            "lessons_word": "课时完成",
+            "total_left": "剩余课程时长 :time",
+            "unread": "{1} 您有 1 条未读消息|[2,*] 您有 :count 条未读消息",
+            "chat_text": "有问题吗？给仁波切的团队发消息。",
+            "chat_button": "打开聊天",
+            "opens_in": "{0} 今天开放|[1,*] :days 天后开放",
+            "member_since": "注册于 :date"
+        }
+    }
+}

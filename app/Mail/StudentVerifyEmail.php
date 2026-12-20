@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Student;
+use App\Support\Frontend;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -15,7 +16,9 @@ class StudentVerifyEmail extends Mailable
 
     public function __construct(public Student $student)
     {
-        $this->url = URL::temporarySignedRoute('student.verify', now()->addDays(3), ['student' => $student->id]);
+        $this->url = Frontend::enabled()
+            ? Frontend::url('/auth/link?u=' . urlencode(URL::temporarySignedRoute('api.v1.auth.verify-link', now()->addDays(3), ['student' => $student->id])))
+            : URL::temporarySignedRoute('student.verify', now()->addDays(3), ['student' => $student->id]);
     }
 
     public function envelope(): Envelope

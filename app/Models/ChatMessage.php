@@ -132,7 +132,7 @@ class ChatMessage extends Model
             'unsent' => $unsent,
             'body' => $unsent ? '' : $this->body,
             'parts' => $unsent ? null : $this->broadcastParts(),
-            'file' => $unsent ? null : $this->attachmentArray(route('student.chat.file', $this->id)),
+            'file' => $unsent ? null : $this->attachmentArray($this->studentFileUrl()),
             'at' => $this->created_at->toIso8601String(),
             'read' => $this->read_at !== null,
             'reply' => $unsent || !$quoted ? null : [
@@ -146,6 +146,23 @@ class ChatMessage extends Model
                 'theirs' => $this->admin_reaction,
             ]) ?: null),
         ];
+    }
+
+    /**
+     * Where the user's chat box opens this message's file. The Blade site uses the signed-in route; the React
+     * frontend (an /api/* request, Bearer token) gets a temporary signed URL, because <img>/<audio>/<video>
+     * cannot send the token. Only for the signed-in owner's own messages. The expiry is rounded to the hour
+     * so the URL stays the same between polls (12–13 hours valid).
+     */
+    private function studentFileUrl(): string
+    {
+        if (request()->is('api/*') && (int) auth('student')->id() === (int) $this->student_id && $this->student_id) {
+            return \Illuminate\Support\Facades\URL::temporarySignedRoute(
+                'api.v1.chat.file', now()->startOfHour()->addHours(13), ['message' => $this->id]
+            );
+        }
+
+        return route('student.chat.file', $this->id);
     }
 
     /**

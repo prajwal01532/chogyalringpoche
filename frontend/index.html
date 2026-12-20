@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>Home — Chogyal Rinpoche — Wisdom & Compassion in Action</title>
+    <meta name="description" content="Welcome to the official website of Chogyal Rinpoche. Explore spiritual teachings, public talk events, and compassion-led community programs." />
+    <meta name="robots" content="index, follow" />
+    <!-- Light / dark theme: apply the saved choice before anything paints, so the page never flashes the wrong colours -->
+    <script>
+      (function () {
+        try { if (localStorage.getItem('site-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+        try { var l = localStorage.getItem('site-locale'); if (l === 'zh') document.documentElement.lang = 'zh'; } catch (e) {}
+        window.toggleSiteTheme = function () {
+          var root = document.documentElement, dark = root.getAttribute('data-theme') !== 'dark';
+          root.classList.add('theme-switching');
+          if (dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+          try { localStorage.setItem('site-theme', dark ? 'dark' : 'light'); } catch (e) {}
+          setTimeout(function () { root.classList.remove('theme-switching'); }, 350);
+        };
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Great+Vibes&display=swap" rel="stylesheet" />
+  </head>
+  <body class="font-inter antialiased bg-[#F7F1E8] text-primary-900">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

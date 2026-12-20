@@ -20,6 +20,13 @@ return Application::configure(basePath: dirname(__DIR__))
         // Set by JavaScript (the browser's time zone), so it is not encrypted
         $middleware->encryptCookies(except: [\App\Support\BrowserTimezone::COOKIE]);
 
+        // React frontend API (routes/api.php, /api/v1): language header + website-user tokens
+        $middleware->api(prepend: [\App\Http\Middleware\Api\ApiLocale::class]);
+        $middleware->alias([
+            "student.api" => \App\Http\Middleware\Api\StudentFromToken::class,
+            "student.api.optional" => \App\Http\Middleware\Api\StudentFromToken::class.":optional",
+        ]);
+
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
         ]);

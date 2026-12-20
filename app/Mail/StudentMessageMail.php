@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\Student;
 use App\Models\StudentMessage;
+use App\Support\Frontend;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -33,7 +34,7 @@ class StudentMessageMail extends Mailable implements ShouldQueue
             'greeting' => StudentMessage::greeting($this->student),
             'title' => $this->studentMessage->subject,
             'body' => $this->studentMessage->body,
-            'buttonUrl' => route('student.courses'),
+            'buttonUrl' => Frontend::or('/my-courses', route('student.courses')),
             'buttonLabel' => 'Open my dashboard · 我的主页',
             'footer' => 'You receive this because you have an account on chogyalrinpoche.com.',
         ]);

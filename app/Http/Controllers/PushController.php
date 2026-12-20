@@ -78,7 +78,10 @@ class PushController extends Controller
                     'id' => $last->id,
                     'title' => __('site.chat.notify_title') . ($count > 1 ? " ({$count})" : ''),
                     'body' => $last->isUnsent() ? __('site.chat.they_unsent') : $last->snippet(140),
-                    'url' => route('student.courses') . '#messages',
+                    // The React frontend (API request) opens its own /my-courses; the Blade site keeps its route
+                    'url' => request()->is('api/*')
+                        ? (\App\Support\Frontend::url('/my-courses') ?? '/my-courses') . '#messages'
+                        : route('student.courses') . '#messages',
                     'icon' => $icon,
                 ];
             }

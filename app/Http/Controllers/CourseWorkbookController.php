@@ -36,7 +36,8 @@ class CourseWorkbookController extends Controller
             $student = Student::find((int) $request->query('student'));
         }
 
-        $allowed = $admin !== null || ($student !== null && $student->ownsCourse($course->id));
+        // A signed-in user gets only the courses they bought, even with an admin signed in in the same browser
+        $allowed = $student !== null ? $student->ownsCourse($course->id) : $admin !== null;
 
         if (!$allowed) {
             // A guest is probably a buyer on a new device: ask them to sign in, then come back to the course.

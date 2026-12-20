@@ -5,7 +5,6 @@ namespace App\Services\SiteSync;
 use App\Models\BlogPost;
 use App\Models\Course;
 use App\Models\CourseLesson;
-use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -51,16 +50,16 @@ class SiteSyncObserver
         }
     }
 
-    /** Show failed pushes to the admin as a notification. */
+    /**
+     * Failed pushes: no notification in the admin, only a warning in the browser console (DevTools → Console).
+     * They are also written to storage/logs/laravel.log by SiteSync.
+     */
     public static function notifyErrors(): void
     {
+        $component = \Livewire\Livewire::current();
+
         foreach (SiteSync::takeErrors() as $error) {
-            Notification::make()
-                ->title('Not updated on the live site')
-                ->body($error)
-                ->danger()
-                ->persistent()
-                ->send();
+            $component?->js('console.warn(' . json_encode('[site-sync] Not updated on the live site: ' . $error, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . ')');
         }
     }
 }

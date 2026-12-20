@@ -30,11 +30,13 @@ class CourseLesson extends Model
             return true;
         }
 
-        if ($user !== null) {
-            return true;
+        // A signed-in user only gets the courses they bought, even if an admin is signed in in the same
+        // browser. The admin preview (every lesson unlocked) applies only when no user is signed in.
+        if ($student !== null) {
+            return $student->ownsCourse((int) $this->course_id);
         }
 
-        return $student !== null && $student->ownsCourse((int) $this->course_id);
+        return $user !== null;
     }
 
     /**

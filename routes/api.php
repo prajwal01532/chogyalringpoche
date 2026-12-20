@@ -14,3 +14,13 @@ Route::prefix('site-sync')
 
 // Dodo Payments webhooks: unlock / lock bought courses (signature-checked in the controller).
 Route::post('webhooks/dodo', \App\Http\Controllers\DodoWebhookController::class)->name('webhooks.dodo');
+
+// JSON API for the React frontend (frontend/). One file per area in routes/api/.
+// Language: X-Locale header. Signed-in website user: "Authorization: Bearer <token>" (student.api middleware).
+Route::prefix('v1')->name('api.v1.')->group(function () {
+    Route::get('site', [\App\Http\Controllers\Api\V1\SiteController::class, 'show'])->name('site');
+
+    foreach (glob(__DIR__.'/api/*.php') as $file) {
+        require $file;
+    }
+});

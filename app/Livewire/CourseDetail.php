@@ -88,8 +88,9 @@ class CourseDetail extends Component
             $related = $related->concat($more);
         }
 
-        $user = auth()->user();
         $student = Auth::guard('student')->user();
+        // Admin preview (everything unlocked) only when no user is signed in: a user sees only what they bought
+        $user = $student ? null : auth()->user();
         $lessons = $this->course->lessons()->get();
 
         // Only an unlocked lesson ever reaches the page: locked video links are never sent to the browser

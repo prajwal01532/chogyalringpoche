@@ -16,7 +16,8 @@ class BrowserTimezone
 
     public static function get(): string
     {
-        $tz = request()?->cookie(self::COOKIE);
+        // The React frontend sends it as a header instead of the cookie
+        $tz = request()?->header("X-Timezone") ?: request()?->cookie(self::COOKIE);
 
         return is_string($tz) && self::valid($tz) ? $tz : config('app.display_timezone', 'UTC');
     }

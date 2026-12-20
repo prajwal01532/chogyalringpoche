@@ -294,6 +294,35 @@ class CoursePurchaseTest extends TestCase
     {
         $this->get('/my-courses')->assertRedirect(route('student.sign-in'));
     }
+    public function test_buying_one_course_does_not_unlock_another_even_with_an_admin_signed_in(): void
+    {
+        $other = Course::create([
+            'title' => 'Shamatha', 'slug' => 'shamatha', 'category' => 'Meditation', 'excerpt' => 'Stillness',
+            'content' => '<p>About</p>', 'price' => 19, 'currency' => 'USD', 'is_active' => true,
+        ]);
+        $otherPaid = $other->lessons()->create(['title' => 'Paid two', 'video_url' => 'https://youtu.be/ccccccccccc', 'is_free' => false, 'sort_order' => 1]);
+
+        $this->sendWebhook($this->paymentEvent())->assertOk(); // buys Tummo only
+        $student = Student::sole();
+        $admin = \App\Models\User::create(['name' => 'Admin', 'email' => 'admin@example.com', 'password' => 'secret-pass']);
+
+        // The user and an admin signed in in the same browser: only the user's own purchase counts
+        $this->actingAs($student, 'student')->actingAs($admin, 'web');
+
+        Livewire::test(CourseDetail::class, ['slug' => 'tummo'])
+            ->call('playLesson', $this->paidLessonId())
+            ->assertSet('activeLessonId', $this->paidLessonId());
+
+        Livewire::test(CourseDetail::class, ['slug' => 'shamatha'])
+            ->call('playLesson', $otherPaid->id)
+            ->assertSet('activeLessonId', null)
+            ->assertSet('lockedLessonId', $otherPaid->id)
+            ->assertDontSee('ccccccccccc');
+
+        $this->assertFalse($otherPaid->isUnlockedFor($admin, $student));
+        $this->assertTrue($otherPaid->isUnlockedFor($admin, null)); // an admin alone still previews everything
+    }
+
     public function test_admin_purchases_page_lists_and_gives_courses(): void
     {
         $this->sendWebhook($this->paymentEvent())->assertOk();

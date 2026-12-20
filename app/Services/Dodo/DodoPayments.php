@@ -123,8 +123,9 @@ class DodoPayments
     /**
      * Start a hosted checkout for one course and return the URL to send the buyer to.
      * The signed-in student's id goes in the metadata, so the course lands on that account.
+     * $returnUrl / $cancelUrl default to the Blade pages (the React frontend passes its own pages).
      */
-    public function checkout(Course $course, ?string $email = null, ?string $name = null, ?Student $student = null): string
+    public function checkout(Course $course, ?string $email = null, ?string $name = null, ?Student $student = null, ?string $returnUrl = null, ?string $cancelUrl = null): string
     {
         $customer = null;
         if (filled($email)) {
@@ -142,8 +143,8 @@ class DodoPayments
                 'course_slug' => $course->slug,
                 'student_id' => $student ? (string) $student->id : null,
             ]),
-            returnURL: route('courses.purchased', $course->slug),
-            cancelURL: route('courses.detail', $course->slug),
+            returnURL: $returnUrl ?? route('courses.purchased', $course->slug),
+            cancelURL: $cancelUrl ?? route('courses.detail', $course->slug),
         );
 
         if (!$session->checkoutURL) {

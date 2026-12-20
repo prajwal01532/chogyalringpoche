@@ -50,7 +50,7 @@
                 @endif
                 <p style="margin: 0 0 8px; font-size: 13px; color: #8A7860;">
                     This link signs you in and works for a limited time. Later, you can always get a new one at
-                    <a href="{{ route('student.sign-in') }}" style="color: #C36720;">{{ route('student.sign-in') }}</a>.
+                    <a href="{{ $signInPage ?? route('student.sign-in') }}" style="color: #C36720;">{{ $signInPage ?? route('student.sign-in') }}</a>.
                     Please do not forward this email.
                 </p>
             </td>

@@ -9,6 +9,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\HasApiTokens;
 
 /**
  * A website user: someone who registered and/or bought a course. Signs in through the "student" guard,
@@ -17,6 +18,8 @@ use Illuminate\Support\Facades\Storage;
  */
 class Student extends Authenticatable
 {
+    use HasApiTokens;
+
     protected $guarded = [];
 
     protected $hidden = ['password', 'remember_token'];

@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Student;
+use App\Support\Frontend;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -14,7 +15,9 @@ class StudentPasswordReset extends Mailable
 
     public function __construct(public Student $student, string $token)
     {
-        $this->url = route('student.password.reset', ['token' => $token, 'email' => $student->email]);
+        $this->url = Frontend::enabled()
+            ? Frontend::url('/my-courses/reset-password/' . $token . '?email=' . urlencode($student->email))
+            : route('student.password.reset', ['token' => $token, 'email' => $student->email]);
     }
 
     public function envelope(): Envelope
