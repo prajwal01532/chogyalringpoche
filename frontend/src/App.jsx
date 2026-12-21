@@ -29,6 +29,16 @@ const Dashboard = lazy(() => import('./pages/student/Dashboard'))
 const Message = lazy(() => import('./pages/student/Message'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
+// The admin panel (Filament) lives on the Laravel backend, not in this React app:
+// send /admin/* there (VITE_API_URL in production, the local Laravel server in dev).
+const BACKEND_URL = (import.meta.env.VITE_API_URL || import.meta.env.VITE_DEV_BACKEND || 'http://127.0.0.1:8000').replace(/\/$/, '')
+
+function AdminRedirect() {
+  const { pathname, search, hash } = useLocation()
+  useEffect(() => { window.location.replace(BACKEND_URL + pathname + search + hash) }, [pathname, search, hash])
+  return <div className="page-loading">…</div>
+}
+
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
@@ -73,6 +83,7 @@ export default function App() {
           <Route path="/my-courses/reset-password/:token" element={<ResetPassword />} />
           <Route path="/my-courses/messages/:id" element={<Message />} />
           <Route path="/auth/link" element={<AuthLink />} />
+          <Route path="/admin/*" element={<AdminRedirect />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
