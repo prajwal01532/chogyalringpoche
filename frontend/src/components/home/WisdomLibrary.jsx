@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { hoverStyle, useXShow } from './util'
+import { nl2br } from '../../lib/text'
 
 const CLOCK_12 = <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="sm:w-3.5 sm:h-3.5"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
 const ARROW_10 = <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="sm:w-3 sm:h-3"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
@@ -211,7 +212,7 @@ export function DiveDeeper({ s }) {
         {/* Banner Content */}
         <div className="relative z-10 max-w-lg mb-6 md:mb-0 md:pl-24">
           <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 'clamp(20px, 2.5vw, 24px)', fontWeight: 500, fontStyle: 'italic', color: '#2C2520', lineHeight: 1.3 }}>
-            {s.dive_banner_text}
+            {nl2br(s.dive_banner_text)}
           </p>
         </div>
         <div className="relative z-10 shrink-0">

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useApi } from '../lib/useApi'
 import { useHead } from '../lib/useHead'
 import NotFound from './NotFound'
+import { nl2br } from '../lib/text'
 
 // media-detail.blade.php + the /media/{type}/{index} closure in routes/web.php
 // (data: GET /api/v1/media/{type}/{index})
@@ -271,7 +272,7 @@ export default function MediaDetail() {
                 <h2 className="font-cormorant text-3xl font-bold text-[#2C2520] mb-2">About the Teaching</h2>
                 <div className="orange-divider mb-6"></div>
                 <p className="body-text text-base leading-relaxed">
-                  {item.description}
+                  {nl2br(item.description)}
                 </p>
                 <p className="body-text text-base leading-relaxed">
                   Through these series of talks, Chogyal Rinpoche shares practical, non-sectarian instruction on transforming daily experience into a dynamic spiritual practice. By understanding the nature of awareness and stabilizing our minds, we can develop genuine inner peace, emotional resilience, and active compassion.

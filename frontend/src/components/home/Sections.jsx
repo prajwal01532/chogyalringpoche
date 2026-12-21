@@ -22,12 +22,12 @@ export function LifeService({ s }) {
 
             {/* First Paragraph */}
             <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '15px', fontWeight: 400, lineHeight: 1.7, color: '#5B524A', marginBottom: '24px' }}>
-              {s.life_service_paragraph_1}
+              {nl2br(s.life_service_paragraph_1)}
             </p>
 
             {/* Second Paragraph */}
             <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '15px', fontWeight: 400, lineHeight: 1.7, color: '#5B524A', marginBottom: '40px' }}>
-              {s.life_service_paragraph_2}
+              {nl2br(s.life_service_paragraph_2)}
             </p>
 
             {/* Quote Block */}
@@ -40,7 +40,7 @@ export function LifeService({ s }) {
               {/* Quote Content Column */}
               <div style={{ paddingTop: '4px' }}>
                 <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '18px', fontWeight: 400, lineHeight: 1.5, color: '#4A4036', margin: '0 0 12px 0', fontStyle: 'italic' }}>
-                  {s.life_service_quote}
+                  {nl2br(s.life_service_quote)}
                 </p>
                 <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '15px', fontWeight: 500, color: '#D87C2E', margin: 0, fontStyle: 'italic' }}>
                   - {s.life_service_quote_author}
@@ -155,7 +155,7 @@ export function Guidance({ s, cards }) {
             {/* Right: quote text + attribution */}
             <div style={{ paddingTop: '8px', paddingLeft: '16px' }}>
               <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '24px', fontStyle: 'italic', fontWeight: 600, lineHeight: 'normal', letterSpacing: '0.24px', color: '#2F2A26', marginBottom: '12px' }}>
-                {s.guidance_quote}
+                {nl2br(s.guidance_quote)}
               </p>
               <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', fontWeight: 500, color: '#D87C2E', fontStyle: 'italic', margin: 0 }}>
                 - {s.guidance_quote_author}
@@ -182,7 +182,7 @@ export function Guidance({ s, cards }) {
           <div style={{ display: 'flex', gap: '24px', borderLeft: '2px solid rgba(216, 124, 46,0.3)', paddingLeft: '24px' }}>
             <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '52px', fontWeight: 600, color: '#D87C2E', lineHeight: 0.5, marginTop: '2px', flexShrink: 0 }}>&ldquo;</div>
             <div>
-              <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '18px', fontWeight: 400, lineHeight: '130%', color: '#2F2A26', fontStyle: 'italic', marginBottom: '6px' }}>{s.guidance_quote}</p>
+              <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '18px', fontWeight: 400, lineHeight: '130%', color: '#2F2A26', fontStyle: 'italic', marginBottom: '6px' }}>{nl2br(s.guidance_quote)}</p>
               <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 500, color: '#D87C2E', fontStyle: 'italic', margin: 0 }}>- {s.guidance_quote_author}</p>
             </div>
           </div>
@@ -208,7 +208,7 @@ export function Guidance({ s, cards }) {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#1A1613] via-[#1A1613]/50 to-transparent"></div>
                 <div className="absolute bottom-0 left-0 w-full p-6 flex flex-col justify-end z-10">
                   <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '22px', fontWeight: 400, color: '#fff', marginBottom: '8px' }}>{card.title}</h3>
-                  <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 400, color: 'rgba(255,255,255,0.7)', lineHeight: 1.5, maxWidth: '90%' }}>{card.description}</p>
+                  <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 400, color: 'rgba(255,255,255,0.7)', lineHeight: 1.5, maxWidth: '90%' }}>{nl2br(card.description)}</p>
                 </div>
               </div>
             ))}
@@ -294,7 +294,7 @@ export function Compassion({ s, featured, initiatives }) {
               {s.compassion_subtitle}
             </p>
             <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', fontWeight: 400, lineHeight: 1.6, color: '#5B524A', maxWidth: '340px' }} className="mb-3 sm:mb-8">
-              {s.compassion_desc}
+              {nl2br(s.compassion_desc)}
             </p>
             <Link to="/project" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', color: '#D87C2E', textDecoration: 'none', textTransform: 'uppercase', borderBottom: '1px solid rgba(216, 124, 46,0.4)', paddingBottom: '4px', width: 'fit-content', transition: 'border-color 0.3s' }} {...hoverStyle({ borderColor: '#D87C2E' }, { borderColor: 'rgba(216, 124, 46,0.4)' })} className="mb-2 sm:mb-0">
               {s.compassion_link_text}
@@ -315,7 +315,7 @@ export function Compassion({ s, featured, initiatives }) {
                   <img src="/images/bia.png" className="w-4 h-4 object-contain" style={{ filter: ORANGE_FILTER }} alt="BIA" />
                 </div>
                 <h3 style={{ fontFamily: "'Inter', sans-serif", fontSize: '18px', fontWeight: 700, letterSpacing: '0.08em', color: '#fff', marginBottom: '8px' }}>{featured.title_upper}</h3>
-                <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 400, color: 'rgba(255,255,255,0.75)', lineHeight: 1.5, marginBottom: '12px' }}>{featured.description}</p>
+                <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 400, color: 'rgba(255,255,255,0.75)', lineHeight: 1.5, marginBottom: '12px' }}>{nl2br(featured.description)}</p>
                 <Link to={featured.url} onClick={stop} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', color: '#D87C2E', textDecoration: 'none', textTransform: 'uppercase' }}>
                   DISCOVER THIS INITIATIVE
                   {ARROW_12}
@@ -352,7 +352,7 @@ export function Compassion({ s, featured, initiatives }) {
                 <div className="p-5 flex-grow flex flex-col justify-between">
                   <div>
                     <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '22px', fontWeight: 600, color: '#2C2520', marginBottom: '8px' }}>{initiative.title}</h3>
-                    <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 400, color: '#6B5F56', lineHeight: 1.6, marginBottom: '16px' }} className="line-clamp-3">{initiative.description}</p>
+                    <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 400, color: '#6B5F56', lineHeight: 1.6, marginBottom: '16px' }} className="line-clamp-3">{nl2br(initiative.description)}</p>
                   </div>
                   <Link to={initiative.url} onClick={stop} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', color: '#D87C2E', textDecoration: 'none', textTransform: 'uppercase', borderBottom: '1px solid rgba(216, 124, 46,0.3)', paddingBottom: '2px' }} {...hoverStyle({ borderColor: '#D87C2E' }, { borderColor: 'rgba(216, 124, 46,0.3)' })}>
                     LEARN MORE

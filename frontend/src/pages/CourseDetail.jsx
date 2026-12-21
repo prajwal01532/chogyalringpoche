@@ -8,6 +8,7 @@ import { api, backendUrl } from '../lib/api'
 import { takeFlash } from '../lib/flash'
 import BuyForm from '../components/courses/BuyForm'
 import NotFound from './NotFound'
+import { nl2br } from '../lib/text'
 
 // livewire/course-detail.blade.php + app/Livewire/CourseDetail.php (GET /api/v1/courses/{slug}).
 // Locked lessons come without a video link; playLesson / toggleComplete are local state + API calls.
@@ -117,7 +118,7 @@ export default function CourseDetail() {
             {course.title}
           </h1>
           <p className="text-lg text-[#6B5F56] leading-relaxed font-light italic">
-            {course.excerpt}
+            {nl2br(course.excerpt)}
           </p>
         </header>
 
@@ -140,7 +141,7 @@ export default function CourseDetail() {
               </p>
               <h2 className="font-['Cormorant_Garamond'] text-2xl md:text-3xl text-[#2C2520]">{activeLesson.title}</h2>
               {activeLesson.description && (
-                <p className="mt-2 text-[#6B5F56] leading-relaxed">{activeLesson.description}</p>
+                <p className="mt-2 text-[#6B5F56] leading-relaxed">{nl2br(activeLesson.description)}</p>
               )}
               {progress && (() => {
                 const isDone = completedIds.includes(activeLesson.id)
@@ -240,7 +241,7 @@ export default function CourseDetail() {
               </section>
             )}
 
-            <div className="prose prose-stone max-w-none text-[#4A4038] text-base sm:text-lg leading-relaxed space-y-6" dangerouslySetInnerHTML={{ __html: course.content || '' }} />
+            <RichText html={course.content} className="text-base sm:text-lg" />
           </article>
 
           {/* Sidebar */}

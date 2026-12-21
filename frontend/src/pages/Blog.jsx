@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useT } from '../lib/i18n'
 import { useApi } from '../lib/useApi'
 import { useHead } from '../lib/useHead'
+import { nl2br } from '../lib/text'
 
 // livewire/blog.blade.php + app/Livewire/Blog.php (GET /api/v1/blogs)
 export default function Blog() {
@@ -106,7 +107,7 @@ export default function Blog() {
                     <Link to={`/blogs/${featured.slug}`}>{featured.title}</Link>
                   </h2>
                   <p className="text-xs sm:text-sm text-[#6B5F56] leading-relaxed mb-3 md:mb-6">
-                    {featured.excerpt}
+                    {nl2br(featured.excerpt)}
                   </p>
                 </div>
                 <div className="flex items-center justify-between border-t border-[rgba(44,37,32,0.08)] pt-2.5 md:pt-5">
@@ -159,7 +160,7 @@ export default function Blog() {
                         <Link to={`/blogs/${post.slug}`}>{post.title}</Link>
                       </h3>
                       <p className="text-xs text-[#6B5F56] leading-relaxed line-clamp-3">
-                        {post.excerpt}
+                        {nl2br(post.excerpt)}
                       </p>
                     </div>
                   </div>

@@ -52,7 +52,7 @@ export default function HeroSection({ s }) {
 
               {/* Quote Text */}
               <p className="mb-3 sm:mb-5 font-['Cormorant_Garamond',serif] italic font-medium text-[#2F2A26] text-center mx-auto text-[15px] sm:text-[28px] lg:text-[40px] leading-[1.5] sm:leading-[1.35] max-w-[320px] sm:max-w-[850px]">
-                &ldquo;{s.hero_quote}&rdquo;
+                &ldquo;{nl2br(s.hero_quote)}&rdquo;
               </p>
 
               {/* Attribution */}

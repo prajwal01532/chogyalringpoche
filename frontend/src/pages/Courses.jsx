@@ -7,6 +7,7 @@ import { useAuth } from '../lib/auth'
 import { takeFlash } from '../lib/flash'
 import Notice from '../components/student/Notice'
 import CardAction from '../components/courses/CardAction'
+import { nl2br } from '../lib/text'
 
 // livewire/courses.blade.php + app/Livewire/Courses.php (GET /api/v1/courses)
 export default function Courses() {
@@ -108,7 +109,7 @@ export default function Courses() {
                   <h3 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl leading-snug text-[#2C2520] group-hover:text-[#D87C2E] transition-colors mb-2">
                     <Link to={`/courses/${course.slug}`}>{course.title}</Link>
                   </h3>
-                  <p className="text-xs sm:text-[13px] text-[#6B5F56] leading-relaxed line-clamp-3 mb-4">{course.excerpt}</p>
+                  <p className="text-xs sm:text-[13px] text-[#6B5F56] leading-relaxed line-clamp-3 mb-4">{nl2br(course.excerpt)}</p>
 
                   <ul className="flex flex-wrap gap-1.5 mb-4 mt-auto text-[11px] text-[#5B524A]">
                     {course.lessons_label && (

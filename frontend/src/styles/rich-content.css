@@ -1,0 +1,165 @@
+/*
+ * Content written in the admin rich editor (Filament RichEditor: blog posts, course descriptions).
+ * Tailwind's reset removes all paragraph spacing, list bullets and heading sizes, so every element the
+ * editor can produce is styled here to look as it does in the editor. Used by <RichText> (src/lib/text.jsx).
+ */
+.rich-content {
+  --rc-text: #4A4038;
+  --rc-heading: #2C2520;
+  --rc-strong: #2C2520;
+  --rc-muted: #6B5F56;
+  --rc-accent: #D87C2E;
+  --rc-link: #C36720;
+  --rc-rule: rgba(44, 37, 32, 0.12);
+  --rc-soft-bg: #FAF8F5;
+  --rc-code-bg: rgba(44, 37, 32, 0.06);
+  --rc-mark: rgba(216, 124, 46, 0.22);
+  --rc-gap: 1.25em;
+
+  color: var(--rc-text);
+  line-height: 1.8;
+  overflow-wrap: break-word;
+}
+
+/* Vertical rhythm: one consistent gap between blocks, none at the edges */
+.rich-content > * { margin-top: 0; margin-bottom: 0; }
+.rich-content > * + * { margin-top: var(--rc-gap); }
+
+/* A blank line typed in the editor is an empty paragraph: keep it as a visible blank line */
+.rich-content p:empty::before,
+.rich-content li > p:empty::before { content: '\00a0'; }
+
+/* Headings */
+.rich-content h1, .rich-content h2, .rich-content h3, .rich-content h4, .rich-content h5, .rich-content h6 {
+  color: var(--rc-heading);
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+}
+.rich-content h1 { font-size: 2.1em; }
+.rich-content h2 { font-size: 1.75em; }
+.rich-content h3 { font-size: 1.4em; }
+.rich-content h4 { font-size: 1.2em; }
+.rich-content h5, .rich-content h6 { font-size: 1.05em; }
+.rich-content > :is(h1, h2, h3, h4, h5, h6):not(:first-child) { margin-top: 1.8em; }
+.rich-content > :is(h1, h2, h3, h4, h5, h6) + * { margin-top: 0.6em; }
+
+/* Inline formatting */
+.rich-content strong, .rich-content b { font-weight: 700; color: var(--rc-strong); }
+.rich-content em, .rich-content i { font-style: italic; }
+.rich-content u { text-decoration: underline; text-underline-offset: 0.18em; }
+.rich-content s, .rich-content del, .rich-content strike { text-decoration: line-through; }
+.rich-content sub, .rich-content sup { font-size: 0.75em; line-height: 0; position: relative; }
+.rich-content sup { top: -0.5em; }
+.rich-content sub { bottom: -0.25em; }
+.rich-content small { font-size: 0.85em; }
+.rich-content mark { background: var(--rc-mark); color: inherit; padding: 0 0.15em; border-radius: 3px; }
+.rich-content a {
+  color: var(--rc-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 0.2s;
+}
+.rich-content a:hover { color: var(--rc-accent); }
+
+/* Lists (including nested lists and the editor's <li><p>…</p></li>) */
+.rich-content ul, .rich-content ol { padding-left: 1.6em; }
+.rich-content ul { list-style: disc; }
+.rich-content ol { list-style: decimal; }
+.rich-content ul ul, .rich-content ol ul { list-style: circle; margin-top: 0.4em; }
+.rich-content ul ul ul { list-style: square; }
+.rich-content ol ol { list-style: lower-alpha; margin-top: 0.4em; }
+.rich-content li { padding-left: 0.25em; }
+.rich-content li + li { margin-top: 0.45em; }
+.rich-content li::marker { color: var(--rc-accent); }
+.rich-content li > p { margin: 0; }
+.rich-content li > p + p { margin-top: 0.5em; }
+
+/* Quotes */
+.rich-content blockquote {
+  border-left: 3px solid var(--rc-accent);
+  padding: 0.25em 0 0.25em 1.25em;
+  color: var(--rc-muted);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2em;
+  font-style: italic;
+  line-height: 1.6;
+}
+.rich-content blockquote > * + * { margin-top: 0.75em; }
+
+/* Code */
+.rich-content code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875em;
+  background: var(--rc-code-bg);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+}
+.rich-content pre {
+  background: #2C2520;
+  color: #F7F1E8;
+  padding: 1em 1.25em;
+  border-radius: 12px;
+  overflow-x: auto;
+  line-height: 1.6;
+  white-space: pre;
+}
+.rich-content pre code { background: none; padding: 0; font-size: 0.85em; color: inherit; }
+
+/* Rule */
+.rich-content hr { border: 0; border-top: 1px solid var(--rc-rule); margin: 2.25em 0; }
+
+/* Images and figures */
+.rich-content img {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  vertical-align: middle;
+}
+.rich-content p:has(> img:only-child) { line-height: 0; }
+.rich-content figure { margin-left: 0; margin-right: 0; }
+.rich-content figcaption { margin-top: 0.6em; font-size: 0.85em; color: var(--rc-muted); text-align: center; line-height: 1.5; }
+
+/* Tables (wrapped in .rc-table by <RichText> so they scroll on phones) */
+.rich-content .rc-table { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--rc-rule); border-radius: 12px; }
+.rich-content table { width: 100%; border-collapse: collapse; font-size: 0.92em; line-height: 1.6; }
+.rich-content th, .rich-content td { border: 1px solid var(--rc-rule); padding: 0.6em 0.9em; text-align: left; vertical-align: top; }
+.rich-content tr > :first-child { border-left: 0; }
+.rich-content tr > :last-child { border-right: 0; }
+.rich-content tr:first-child > * { border-top: 0; }
+.rich-content tr:last-child > * { border-bottom: 0; }
+.rich-content th { background: var(--rc-soft-bg); color: var(--rc-heading); font-weight: 600; }
+.rich-content :is(th, td) > p { margin: 0; }
+.rich-content :is(th, td) > p + p { margin-top: 0.5em; }
+
+/* Text alignment chosen in the editor (stored as style="text-align: …") also covers headings and images */
+.rich-content [style*="text-align: center"] img, .rich-content [style*="text-align:center"] img { margin-left: auto; margin-right: auto; }
+
+/* Blog drop cap: only when the article starts with a normal, left-aligned paragraph */
+.rich-content--dropcap > p:first-child:not([style*="text-align"]):not(:empty)::first-letter {
+  float: left;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3.6em;
+  line-height: 0.85;
+  font-weight: 700;
+  color: var(--rc-accent);
+  margin: 0.08em 0.12em 0 0;
+}
+
+/* Dark theme */
+html[data-theme="dark"] .rich-content {
+  --rc-text: #C8BDB1;
+  --rc-heading: #EFE8DF;
+  --rc-strong: #EFE8DF;
+  --rc-muted: #A89C90;
+  --rc-link: #E39A57;
+  --rc-accent: #E39A57;
+  --rc-rule: rgba(255, 255, 255, 0.10);
+  --rc-soft-bg: rgba(255, 255, 255, 0.04);
+  --rc-code-bg: rgba(255, 255, 255, 0.08);
+  --rc-mark: rgba(227, 154, 87, 0.28);
+}
+html[data-theme="dark"] .rich-content pre { background: #0E0C0A; }

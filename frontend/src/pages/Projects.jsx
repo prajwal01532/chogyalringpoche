@@ -3,6 +3,7 @@ import { useApi } from '../lib/useApi'
 import { useT } from '../lib/i18n'
 import { useHead } from '../lib/useHead'
 import NotFound from './NotFound'
+import { nl2br } from '../lib/text'
 
 // resources/views/livewire/project.blade.php + app/Livewire/Project.php (GET /api/v1/pages/projects)
 
@@ -68,7 +69,7 @@ export default function Projects() {
               {s.hero_title_line2} <span className="italic text-[#D87C2E] font-normal">{s.hero_title_italic}</span>.
             </h1>
             <p className="text-xs sm:text-[15px] text-[#5C5248] leading-relaxed max-w-md">
-              {s.hero_desc}
+              {nl2br(s.hero_desc)}
             </p>
           </div>
         </div>
@@ -86,7 +87,7 @@ export default function Projects() {
                 <div className="p-3.5 sm:p-6 flex flex-col justify-between flex-grow gap-2 sm:gap-3">
                   <div className="space-y-1.5 sm:space-y-2">
                     <h3 className="font-['Cormorant_Garamond'] italic text-xl sm:text-2xl font-semibold leading-snug text-[#2C2520] group-hover:text-[#D87C2E] transition-colors flex items-center">{project.title}</h3>
-                    <p className="text-xs sm:text-[13px] text-[#5C5248] leading-relaxed line-clamp-3">{project.description}</p>
+                    <p className="text-xs sm:text-[13px] text-[#5C5248] leading-relaxed line-clamp-3">{nl2br(project.description)}</p>
                   </div>
                   <div className="pt-1 sm:pt-2">
                     <Link to={`/project/${project.slug}`} className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-[#D87C2E] hover:text-[#C36720] transition mt-1">

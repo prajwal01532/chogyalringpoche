@@ -6,6 +6,7 @@ import { useHead } from '../lib/useHead'
 import EventLink from '../components/content/EventLink'
 import { important } from '../components/content/important'
 import NotFound from './NotFound'
+import { nl2br } from '../lib/text'
 
 // resources/views/livewire/events.blade.php + app/Livewire/Events.php (GET /api/v1/pages/events?filter=)
 export default function Events() {
@@ -52,7 +53,7 @@ export default function Events() {
               </div>
 
               <p className="font-sans text-xs sm:text-sm text-[#7E7367] leading-relaxed max-w-md mb-3 sm:mb-9">
-                {s.hero_desc}
+                {nl2br(s.hero_desc)}
               </p>
 
 
@@ -149,7 +150,7 @@ export default function Events() {
                     </div>
                     <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#2C2520] mb-1.5 sm:mb-3 line-clamp-2">{event.title}</h3>
                     <p className="font-sans text-xs sm:text-sm text-[#7E7367] leading-relaxed mb-3 sm:mb-6 line-clamp-3 flex-grow">
-                      {event.description}
+                      {nl2br(event.description)}
                     </p>
                     <div className="border-t border-black/5 pt-2.5 sm:pt-4 mt-auto flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 font-sans text-[11px] sm:text-xs text-[#9E9285] truncate max-w-[150px]">
@@ -205,7 +206,7 @@ export default function Events() {
                     </div>
                     <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#2C2520]/80 mb-1.5 sm:mb-3 line-clamp-2">{event.title}</h3>
                     <p className="font-sans text-xs sm:text-sm text-[#9E9285] leading-relaxed mb-3 sm:mb-6 line-clamp-3 flex-grow">
-                      {event.description}
+                      {nl2br(event.description)}
                     </p>
                     <div className="border-t border-black/5 pt-2.5 sm:pt-4 mt-auto flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 font-sans text-[11px] sm:text-xs text-[#9E9285] truncate max-w-[150px]">

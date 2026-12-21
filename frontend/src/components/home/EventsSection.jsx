@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { useT } from '../../lib/i18n'
 import { hoverStyle, useXShow } from './util'
+import { nl2br } from '../../lib/text'
 
 const MONTHS = [
   ['all', 'All Months'], ['January', 'January'], ['February', 'February'], ['March', 'March'], ['April', 'April'],
@@ -78,7 +79,7 @@ export default function EventsSection({ s, initial }) {
               </h2>
 
               <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', fontWeight: 400, lineHeight: 1.6, color: '#6B5F56', maxWidth: '320px' }} className="mb-3 sm:mb-6">
-                {s.events_subtext}
+                {nl2br(s.events_subtext)}
               </p>
             </div>
 
@@ -185,7 +186,7 @@ export default function EventsSection({ s, initial }) {
                     <div className="flex flex-col justify-between flex-grow min-w-0 py-0.5">
                       <div>
                         <h4 style={{ fontFamily: "'Inter', sans-serif", fontSize: '15px', fontWeight: 700, color: '#2C2520' }} className="group-hover:text-[#D87C2E] transition-colors duration-200 line-clamp-1">{event.title}</h4>
-                        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#8E7E73', marginTop: '2px', lineHeight: 1.4 }} className="line-clamp-2">{event.description}</p>
+                        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#8E7E73', marginTop: '2px', lineHeight: 1.4 }} className="line-clamp-2">{nl2br(event.description)}</p>
                       </div>
                       <div className="flex items-center justify-between mt-2 flex-wrap gap-1.5">
                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 500, color: '#6B5F56' }}>

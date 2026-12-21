@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useApi } from '../lib/useApi'
 import { useHead } from '../lib/useHead'
 import NotFound from './NotFound'
+import { nl2br } from '../lib/text'
 
 // support-bia/corporate.blade.php + its route closure (data: GET /api/v1/pages/corporate)
 const CORPORATE_CSS = `
@@ -44,7 +45,7 @@ export default function Corporate() {
           <p className="section-label mb-2">{s.hero_label}</p>
           <h1 className="section-heading text-4xl sm:text-6xl mb-3">{s.hero_title} <span style={{ fontStyle: 'italic', color: '#D87C2E' }}>{s.hero_title_italic}</span></h1>
           <div className="orange-divider mx-auto mb-4"></div>
-          <p className="body-text text-base sm:text-lg max-w-2xl mx-auto">{s.hero_desc}</p>
+          <p className="body-text text-base sm:text-lg max-w-2xl mx-auto">{nl2br(s.hero_desc)}</p>
         </div>
       </section>
 
@@ -61,7 +62,7 @@ export default function Corporate() {
               </h2>
               <div className="orange-divider"></div>
               <p className="font-['Inter'] text-sm sm:text-base text-[#5B524A] leading-relaxed">
-                {s.collab_desc}
+                {nl2br(s.collab_desc)}
               </p>
             </div>
 
@@ -80,7 +81,7 @@ export default function Corporate() {
                     </svg>
                   </div>
                   <h3 className="font-['Inter'] text-lg sm:text-xl font-bold text-[#2C2520] mb-2 sm:mb-2.5">{s.pathway_csr_title}</h3>
-                  <p className="font-['Inter'] text-sm text-[#5B524A] leading-relaxed max-w-[90%]">{s.pathway_csr_desc}</p>
+                  <p className="font-['Inter'] text-sm text-[#5B524A] leading-relaxed max-w-[90%]">{nl2br(s.pathway_csr_desc)}</p>
                 </div>
                 {/* Bottom Right Illustration: Artisan Line Art */}
                 <div className="absolute bottom-0 right-0 pointer-events-none opacity-25 translate-x-2 translate-y-2">
@@ -106,7 +107,7 @@ export default function Corporate() {
                     </svg>
                   </div>
                   <h3 className="font-['Inter'] text-lg sm:text-xl font-bold text-[#2C2520] mb-2 sm:mb-2.5">{s.pathway_gifting_title}</h3>
-                  <p className="font-['Inter'] text-sm text-[#5B524A] leading-relaxed">{s.pathway_gifting_desc}</p>
+                  <p className="font-['Inter'] text-sm text-[#5B524A] leading-relaxed">{nl2br(s.pathway_gifting_desc)}</p>
                 </div>
                 {/* Bottom Right Illustration: Gift Box & Bowl Art */}
                 <div className="absolute bottom-0 right-0 pointer-events-none opacity-80 translate-x-1 translate-y-1">
@@ -129,7 +130,7 @@ export default function Corporate() {
                     </svg>
                   </div>
                   <h3 className="font-['Inter'] text-lg sm:text-xl font-bold text-[#2C2520] mb-2 sm:mb-2.5">{s.pathway_solidarity_title}</h3>
-                  <p className="font-['Inter'] text-sm text-[#5B524A] leading-relaxed">{s.pathway_solidarity_desc}</p>
+                  <p className="font-['Inter'] text-sm text-[#5B524A] leading-relaxed">{nl2br(s.pathway_solidarity_desc)}</p>
                 </div>
                 {/* Bottom Right Illustration: Leaves Botanical Art */}
                 <div className="absolute bottom-0 right-0 pointer-events-none opacity-40 translate-x-1 translate-y-1">
@@ -152,7 +153,7 @@ export default function Corporate() {
                     </svg>
                   </div>
                   <h3 className="font-['Inter'] text-lg sm:text-xl font-bold text-[#2C2520] mb-2 sm:mb-2.5">{s.pathway_employee_title}</h3>
-                  <p className="font-['Inter'] text-sm text-[#5B524A] leading-relaxed max-w-[90%]">{s.pathway_employee_desc}</p>
+                  <p className="font-['Inter'] text-sm text-[#5B524A] leading-relaxed max-w-[90%]">{nl2br(s.pathway_employee_desc)}</p>
                 </div>
                 {/* Bottom Right Illustration: Team High-Five Silhouette */}
                 <div className="absolute bottom-0 right-0 pointer-events-none opacity-20 translate-x-2 translate-y-2">
@@ -201,10 +202,10 @@ export default function Corporate() {
               <h2 className="section-heading text-3xl sm:text-5xl mb-4">{s.cafe_title} <span style={{ fontStyle: 'italic', color: '#D87C2E' }}>{s.cafe_title_italic}</span></h2>
               <div className="orange-divider mb-6"></div>
               <p className="body-text text-sm sm:text-base mb-4">
-                {s.cafe_desc_p1}
+                {nl2br(s.cafe_desc_p1)}
               </p>
               <p className="body-text text-sm sm:text-base mb-6">
-                {s.cafe_desc_p2}
+                {nl2br(s.cafe_desc_p2)}
               </p>
 
               {/* Social Media Buttons */}
@@ -231,7 +232,7 @@ export default function Corporate() {
         <div className="relative z-10 max-w-2xl mx-auto space-y-4">
           <h2 className="font-['Cormorant_Garamond',serif] text-3xl sm:text-4xl font-light text-white leading-tight">{s.cta_title}</h2>
           <p className="font-['Inter',sans-serif] text-sm text-white/80 leading-relaxed max-w-xl mx-auto">
-            {s.cta_desc}
+            {nl2br(s.cta_desc)}
           </p>
           <div className="flex flex-row items-center justify-center gap-4 pt-2">
             <Link to="/contact" className="inline-flex items-center px-6 py-2.5 bg-[#D87C2E] text-white rounded-md font-['Inter',sans-serif] text-xs font-semibold tracking-wider uppercase transition-colors hover:bg-[#b86c28]">{s.cta_btn}</Link>

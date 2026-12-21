@@ -2,6 +2,7 @@ import { useApi } from '../lib/useApi'
 import { useHead } from '../lib/useHead'
 import ContactForm from '../components/contact/ContactForm'
 import NotFound from './NotFound'
+import { nl2br } from '../lib/text'
 
 // livewire/contact.blade.php + app/Livewire/Contact.php (data: GET /api/v1/pages/contact)
 
@@ -59,7 +60,7 @@ export default function Contact() {
               <div className="h-[1.5px] w-24 sm:w-32 bg-gradient-to-r from-[#D87C2E] to-transparent"></div>
 
               <p className="text-xs sm:text-base text-[#5C5248] leading-relaxed max-w-md">
-                {s.hero_desc}
+                {nl2br(s.hero_desc)}
               </p>
 
               <blockquote className="space-y-0.5 pt-1 sm:pt-2">
@@ -104,7 +105,7 @@ export default function Contact() {
                       </div>
                       <div className="flex-1">
                         <h4 className="text-xs sm:text-sm font-bold text-[#2C2520]">{hub.title}</h4>
-                        <p className="text-[11px] sm:text-xs text-[#7E7367] leading-relaxed mt-0.5 sm:mt-1">{hub.desc}</p>
+                        <p className="text-[11px] sm:text-xs text-[#7E7367] leading-relaxed mt-0.5 sm:mt-1">{nl2br(hub.desc)}</p>
                         <a href={'mailto:' + hub.email} className="text-[11px] sm:text-xs text-[#D87C2E] hover:underline mt-0.5 sm:mt-1 block">{hub.email}</a>
                       </div>
                     </div>

@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useApi } from '../lib/useApi'
 import { useHead } from '../lib/useHead'
 import NotFound from './NotFound'
+import { nl2br } from '../lib/text'
 
 // resources/views/project-detail.blade.php + the /project/{slug} route closure (GET /api/v1/projects/{slug})
 const DETAIL_CSS = `
@@ -102,7 +103,7 @@ export default function ProjectDetail() {
                 <h2 className="font-cormorant text-3xl font-bold text-[#2C2520] mb-2">About the Program</h2>
                 <div className="orange-divider mb-6"></div>
                 {project.description.map((paragraph, i) => (
-                  <p key={i} className="body-text text-base">{paragraph}</p>
+                  <p key={i} className="body-text text-base">{nl2br(paragraph)}</p>
                 ))}
               </div>
             </div>

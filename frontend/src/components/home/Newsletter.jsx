@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api } from '../../lib/api'
 import { useT } from '../../lib/i18n'
 import { hoverStyle } from './util'
+import { nl2br } from '../../lib/text'
 
 // hero.blade.php — Stay Connected Section (Hero::subscribe())
 export function Newsletter({ s }) {
@@ -59,7 +60,7 @@ export function Newsletter({ s }) {
 
         {/* Subtext */}
         <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '15px', fontWeight: 400, lineHeight: 1.6, color: '#5D534C', marginBottom: '32px', maxWidth: '320px', marginLeft: 'auto', marginRight: 'auto' }}>
-          {s.newsletter_subheading}
+          {nl2br(s.newsletter_subheading)}
         </p>
 
         {/* Email Input Form */}

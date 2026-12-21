@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useT } from '../lib/i18n'
 import { useApi } from '../lib/useApi'
+import { nl2br } from '../lib/text'
 
 // livewire/components/footer.blade.php + app/Livewire/Components/Footer.php
 // Heading/text/social links: GET /api/v1/pages/footer (HomeController@footer)
@@ -30,7 +31,7 @@ export default function Footer() {
             </h3>
             <div style={{ width: '80px', height: '1.5px', background: 'linear-gradient(to right, #D87C2E, transparent)' }} className="mb-3 sm:mb-7"></div>
             <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', lineHeight: 1.6, color: '#6B5F56', margin: 0, maxWidth: '320px' }}>
-              {f.footer_text}
+              {nl2br(f.footer_text)}
             </p>
           </div>
 

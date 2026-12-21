@@ -3,6 +3,7 @@ import { useT } from '../lib/i18n'
 import { useApi } from '../lib/useApi'
 import { useHead } from '../lib/useHead'
 import NotFound from './NotFound'
+import { nl2br } from '../lib/text'
 
 // support-bia/donations.blade.php + its route closure (data: GET /api/v1/pages/donations)
 const DONATIONS_CSS = `
@@ -87,7 +88,7 @@ export default function Donations() {
           <p className="section-label mb-2">{s.hero_label}</p>
           <h1 className="section-heading text-4xl sm:text-6xl mb-3">{s.hero_title} <span style={{ fontStyle: 'italic', color: '#D87C2E' }}>{s.hero_title_italic}</span></h1>
           <div className="orange-divider mx-auto mb-4"></div>
-          <p className="body-text text-base sm:text-lg max-w-2xl mx-auto">{s.hero_desc}</p>
+          <p className="body-text text-base sm:text-lg max-w-2xl mx-auto">{nl2br(s.hero_desc)}</p>
         </div>
       </section>
 
@@ -99,11 +100,11 @@ export default function Donations() {
               <span className="font-serif text-9xl text-[#D87C2E]">“</span>
             </div>
             <p className="font-cormorant text-2xl md:text-3xl font-medium text-[#2C2520] italic leading-relaxed mb-4">
-              {s.intro_quote}
+              {nl2br(s.intro_quote)}
             </p>
             <div className="flex items-center gap-3">
               <div className="w-8 h-[1px] bg-[#D87C2E]"></div>
-              <span className="font-inter text-xs font-semibold uppercase tracking-wider text-[#D87C2E]">{s.intro_note}</span>
+              <span className="font-inter text-xs font-semibold uppercase tracking-wider text-[#D87C2E]">{nl2br(s.intro_note)}</span>
             </div>
           </div>
         </div>
@@ -155,7 +156,7 @@ export default function Donations() {
                   </div>
                   <div>
                     <dt className="text-xs font-semibold text-[#8A7860] uppercase tracking-wider">{t('site.donations_page.banks.nepal.address_label')}</dt>
-                    <dd className="text-[#5B524A] mt-1">{s.nepal_address_val}</dd>
+                    <dd className="text-[#5B524A] mt-1">{nl2br(s.nepal_address_val)}</dd>
                   </div>
                 </dl>
               </div>
@@ -301,10 +302,10 @@ export default function Donations() {
             </div>
             <div className="md:col-span-2 space-y-4">
               <p className="body-text text-sm">
-                {s.about_p1}
+                {nl2br(s.about_p1)}
               </p>
               <p className="body-text text-sm">
-                {s.about_p2}
+                {nl2br(s.about_p2)}
               </p>
             </div>
           </div>

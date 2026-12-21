@@ -1,12 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 
-/** PHP nl2br(e($text)) */
-export function nl2br(text) {
-  const lines = String(text ?? '').split(/\r\n|\n\r|\n|\r/)
-  return lines.map((line, i) => (
-    <Fragment key={i}>{i > 0 && <><br />{'\n'}</>}{line}</Fragment>
-  ))
-}
+/** PHP nl2br(e($text)) — shared with the rest of the site */
+export { nl2br } from '../../lib/text'
 
 /** onmouseover/onmouseout="this.style.x='…'" */
 export function hoverStyle(over, out) {

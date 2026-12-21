@@ -4,6 +4,7 @@ import { useT } from '../lib/i18n'
 import { useApi } from '../lib/useApi'
 import { useHead } from '../lib/useHead'
 import NotFound from './NotFound'
+import { nl2br } from '../lib/text'
 
 // livewire/media.blade.php + app/Livewire/Media.php (data: GET /api/v1/pages/media)
 const WAVE = [40, 60, 30, 80, 50, 65, 35, 90, 45, 55, 70, 40, 60]
@@ -62,7 +63,7 @@ export default function Media() {
             <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.25em] uppercase text-[#D87C2E]">{d.hero_label}</span>
             <h1 className="font-serif text-2xl sm:text-5xl font-medium text-[#2C2520] leading-[1.15]" dangerouslySetInnerHTML={{ __html: d.hero_title }} />
             <p className="text-xs sm:text-sm text-[#5C5248] leading-relaxed max-w-md">
-              {d.hero_desc}
+              {nl2br(d.hero_desc)}
             </p>
             <div className="flex items-center gap-2 sm:gap-4 pt-1">
               <a href="#podcasts-section" onClick={scrollTo('podcasts-section')} className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#D87C2E] text-white text-[11px] sm:text-xs font-bold uppercase tracking-wider px-4 sm:px-6 py-2 sm:py-3 rounded-full hover:bg-[#C36720] transition shadow-md cursor-pointer">

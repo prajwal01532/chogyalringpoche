@@ -3,6 +3,7 @@ import { useT } from '../lib/i18n'
 import { useApi } from '../lib/useApi'
 import { useHead } from '../lib/useHead'
 import NotFound from './NotFound'
+import { nl2br, RichText } from '../lib/text'
 
 // livewire/blog-detail.blade.php + app/Livewire/BlogDetail.php (GET /api/v1/blogs/{slug})
 export default function BlogDetail() {
@@ -39,7 +40,7 @@ export default function BlogDetail() {
             {post.title}
           </h1>
           <p className="text-lg text-[#6B5F56] leading-relaxed font-light italic">
-            {post.excerpt}
+            {nl2br(post.excerpt)}
           </p>
         </header>
 
@@ -59,11 +60,8 @@ export default function BlogDetail() {
 
           {/* Article Body (Columns 1 to 8) */}
           <article className="lg:col-span-8">
-            {/* Drop-cap container */}
-            <div className="prose prose-stone max-w-none text-[#4A4038] text-base sm:text-lg leading-relaxed space-y-6">
-              {/* Custom drop-cap styling applied to the first paragraph */}
-              <div className="[&>p:first-of-type]:first-letter:float-left [&>p:first-of-type]:first-letter:text-6xl [&>p:first-of-type]:first-letter:font-serif [&>p:first-of-type]:first-letter:mr-3 [&>p:first-of-type]:first-letter:text-[#D87C2E] [&>p:first-of-type]:first-letter:font-bold [&>p:first-of-type]:first-letter:leading-none" dangerouslySetInnerHTML={{ __html: post.content || '' }} />
-            </div>
+            {/* Body exactly as written in the admin editor (paragraphs, blank lines, bold, headings, lists…) */}
+            <RichText html={post.content} dropCap className="text-base sm:text-lg" />
 
             {/* Share Widget */}
             <div className="mt-12 pt-8 border-t border-[rgba(44,37,32,0.08)] flex flex-col sm:flex-row items-center justify-between gap-4">
