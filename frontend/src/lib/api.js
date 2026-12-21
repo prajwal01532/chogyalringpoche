@@ -4,6 +4,10 @@
 export const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 const TOKEN_KEY = 'student-token'
 
+if (import.meta.env.PROD && !API_URL) {
+  console.error('[api] VITE_API_URL was not set when this site was built: API calls go to this host instead of Laravel.')
+}
+
 export function getToken() {
   try { return localStorage.getItem(TOKEN_KEY) } catch { return null }
 }
@@ -54,7 +58,15 @@ export async function request(method, path, body, { params, signal } = {}) {
   const res = await fetch(url, { method, headers, body: payload, signal })
   let data = null
   const text = await res.text()
+  const isJson = (res.headers.get('content-type') || '').includes('json')
   if (text) { try { data = JSON.parse(text) } catch { data = { message: text } } }
+  // Every API answer is JSON. An HTML page means the request never reached Laravel — on Vercel this
+  // happens when VITE_API_URL was not set at build time, so /api/* fell through to index.html.
+  if (res.ok && text && !isJson) {
+    console.error(`[api] ${url} returned ${res.headers.get('content-type') || 'no content type'} instead of JSON. ` +
+      (API_URL ? `Is the Laravel API live at ${API_URL}/api/v1?` : 'VITE_API_URL is not set: set it in Vercel and redeploy.'))
+    throw new ApiError(0, { message: 'The website server could not be reached.' })
+  }
   if (res.status === 401 && token) {
     setToken(null)
     window.dispatchEvent(new Event('student-signed-out'))
