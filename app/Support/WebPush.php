@@ -116,8 +116,21 @@ class WebPush
             }
         }
 
-        $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
-        openssl_pkey_export($key, $pem);
+        $options = ['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1'];
+        $key = openssl_pkey_new($options);
+        if ($key === false) {
+            // Windows PHP builds often have no openssl.cnf, and then key generation fails:
+            // retry with a minimal config file of our own (EC key generation needs nothing from it).
+            $cnf = storage_path('app/openssl-minimal.cnf');
+            if (!is_file($cnf)) {
+                file_put_contents($cnf, "# minimal OpenSSL config for key generation\n");
+            }
+            $options['config'] = $cnf;
+            $key = openssl_pkey_new($options);
+        }
+        if ($key === false || !openssl_pkey_export($key, $pem, null, $options)) {
+            throw new \RuntimeException('Could not create Web Push keys: ' . (openssl_error_string() ?: 'OpenSSL failed'));
+        }
         $ec = openssl_pkey_get_details($key)['ec'];
         $keys = [
             'public' => self::b64("\x04" . str_pad($ec['x'], 32, "\0", STR_PAD_LEFT) . str_pad($ec['y'], 32, "\0", STR_PAD_LEFT)),
