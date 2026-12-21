@@ -13,13 +13,23 @@ Browser ──▶ React app (this folder, e.g. on Vercel)
 
 ## Run it on your Mac
 
-1. Start Laravel as usual from the project folder: `./serve.sh` (http://127.0.0.1:8000)
-2. In this folder:
-   ```
-   npm install        # first time only
-   npm run dev
-   ```
-3. Open http://localhost:5173. Vite forwards `/api` and `/storage` to Laravel, so nothing else is needed.
+One command starts everything:
+
+```
+cd frontend
+npm install        # first time only
+npm run dev
+```
+
+(or from the project folder: `npm run site`)
+
+This starts Laravel on http://127.0.0.1:8000 (XAMPP PHP, `.env.local` / SQLite, same as `./serve.sh`) if it is not
+already running, then the React site on **http://localhost:5173**, which opens in your browser. Vite forwards `/api`
+and `/storage` to Laravel. Ctrl+C stops both. The admin panel stays at http://127.0.0.1:8000/admin.
+
+- `npm run dev:frontend` starts only the React site, for when Laravel is already running somewhere else.
+- `npm run dev` in the **project** folder is a different thing: the Blade site's CSS/JS. It does not show the React site.
+- If Laravel is not reachable, the React site shows a red "Cannot reach the website server" bar at the top.
 
 ## Folder map
 

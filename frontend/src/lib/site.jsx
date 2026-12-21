@@ -5,9 +5,9 @@ import { useApi } from './useApi'
 const SiteContext = createContext({ settings: {}, loading: true })
 
 export function SiteProvider({ children }) {
-  const { data, loading, reload } = useApi('/site')
+  const { data, loading, error, reload } = useApi('/site')
   return (
-    <SiteContext.Provider value={{ settings: data?.settings || {}, vapidKey: data?.vapid_public_key, loading, reload }}>
+    <SiteContext.Provider value={{ settings: data?.settings || {}, vapidKey: data?.vapid_public_key, loading, error, reload }}>
       {children}
     </SiteContext.Provider>
   )

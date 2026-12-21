@@ -153,3 +153,7 @@ html.theme-switching, html.theme-switching *, html.theme-switching *::before, ht
 
 /* Alpine's x-cloak equivalent and a simple page loader */
 .page-loading { min-height: 60vh; display: flex; align-items: center; justify-content: center; color: #8A7860; font-family: 'Inter', sans-serif; }
+
+.backend-down { position: sticky; top: 0; z-index: 1000; padding: 10px 16px; background: #7a2e1f; color: #fff; font-family: 'Inter', sans-serif; font-size: 14px; text-align: center; }
+.backend-down code { background: rgba(255,255,255,.15); padding: 1px 5px; border-radius: 3px; }
+.backend-down button { margin-left: 6px; padding: 2px 10px; border: 1px solid #fff; border-radius: 4px; background: transparent; color: #fff; cursor: pointer; }
