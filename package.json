@@ -6,7 +6,8 @@
         "build": "vite build",
         "dev": "vite",
         "dev:https": "node scripts/https-dev-proxy.mjs",
-        "site": "npm --prefix frontend run dev"
+        "site": "npm --prefix frontend run dev",
+        "public": "node scripts/public-backend.mjs"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
